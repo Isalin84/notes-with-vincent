@@ -836,8 +836,13 @@ function hard() {
 // ——— Старт ———
 setSoundOn(getState().sound !== false);
 window.addEventListener("hashchange", route);
-window.addEventListener("pointerdown", () => {
+// Звук разблокируется в audio.js по touchend/click (так требует iOS); здесь только подгружаем эффекты.
+const warmUp = () => {
   unlockAudio();
   preloadSfx();
-}, { once: true });
+  window.removeEventListener("touchend", warmUp);
+  window.removeEventListener("click", warmUp);
+};
+window.addEventListener("touchend", warmUp);
+window.addEventListener("click", warmUp);
 route();
