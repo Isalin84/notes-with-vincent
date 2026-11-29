@@ -53,13 +53,13 @@ export function mount(root, ctx) {
 - `ctx.notes` — весь модуль `notes.js`
 - `ctx.keyboard` — `keyboardHtml({ from, to, labels, bands, playableBlack })`, `markKey(root, id, state)`
 - `ctx.vincent` — `vincentHtml({ pose, text, size: "hero"|"dock" })`, `say(hostEl, pose, text, { woof })`, `praiseLine(streak)`, `hintLine(id, clef)`, `wrongOpener()`, `esc`
-- `ctx.ui` — `topBar`, `refreshBones(root)`, `toast(text)`, `award(stickerId)`, `burst(x,y,n)`, `burstFrom(el,n)`, `starsHtml(n)`, `artHtml(art, emoji)`, `resultScreen(root, opts)`, `loadCss(name)`
+- `ctx.ui` — `topBar`, `refreshBones(root)`, `toast(text)`, `award(stickerId)`, `burst(x,y,n)`, `burstFrom(el,n)`, `starsHtml(n)`, `artHtml(art, emoji)`, `resultScreen(root, opts)`, `loadCss(name)`, `clefIcon(clef)`, `clefCards(options, selected)` (карточки выбора ключа: `[{ value, label, meta }]`, контейнер с `data-seg="clef"`)
 
 Звуки (`public/sfx`): click, correct, wrong, points, stage-done, lesson-done, sticker, woof, woof-double, sparkle, whoosh, tick, game-start, life-lost, unlock, star, game-over.
 
 ## Дизайн
 
-Ночная сцена концертного зала: бархатный индиго `--night`, золото софитов `--gold`, нотный лист цвета слоновой кости (`.sheet`) и ноты-самоцветы `--gem-0…6` (До рубин, Ре янтарь, Ми цитрин, Фа изумруд, Соль аквамарин, Ля сапфир, Си аметист). Цвета октав `--oct-2…6`. Шрифты: Unbounded (заголовки, цифры), Nunito (текст). Компоненты: `.btn .btn-gold / .btn-ghost`, `.icon-btn`, `.chip`, `.panel`, `.seg`, `.sheet`, `.stat`, `.gem-btn`, `.kbd`. Нельзя: новые шрифты, капслок-надписи, эмодзи вместо картинок там, где есть `artHtml`. Телефон 360–430 px обязателен: всё помещается без горизонтального скролла, кнопки не меньше 44 px. `prefers-reduced-motion` уважается.
+Ночная сцена концертного зала: бархатный индиго `--night`, золото софитов `--gold`, нотный лист цвета слоновой кости (`.sheet`) и ноты-самоцветы `--gem-0…6` (До рубин, Ре янтарь, Ми цитрин, Фа изумруд, Соль аквамарин, Ля сапфир, Си аметист). Цвета октав `--oct-2…6`. Шрифты: Unbounded (заголовки, цифры), Nunito (текст). Компоненты: `.btn .btn-gold / .btn-ghost`, `.icon-btn`, `.chip`, `.panel`, `.seg`, `.clef-cards`, `.sheet`, `.stat`, `.gem-btn`, `.kbd`. Иконка режима `.mode-icon`: картинка 1024×1024 с прозрачным фоном встаёт в квадрат целиком, эмодзи-заглушка рисуется в медальоне цвета слоновой кости. Фон страницы даёт `html`, у `body` фона нет: иначе он закроет слой `.sky`. Нельзя: новые шрифты, капслок-надписи, эмодзи вместо картинок там, где есть `artHtml`. Телефон 360–430 px обязателен: всё помещается без горизонтального скролла, кнопки не меньше 44 px. `prefers-reduced-motion` уважается.
 
 ## Тексты и методика
 

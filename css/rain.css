@@ -244,10 +244,6 @@
   color: var(--ink);
 }
 
-.rain-pad {
-  max-width: 900px;
-}
-
 .rain-play.is-paused .rain-pad {
   opacity: 0.55;
   pointer-events: none;

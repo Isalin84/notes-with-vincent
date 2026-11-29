@@ -67,7 +67,8 @@ body {
   font-size: 17px;
   line-height: 1.5;
   color: var(--text);
-  background: var(--night);
+  /* фон даёт html: собственный фон body закрыл бы слой .sky (z-index: -1) со звёздами и светом */
+  background: transparent;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
@@ -160,7 +161,9 @@ p {
   width: 120vw;
   height: 80vh;
   transform: translateX(-50%);
-  background: conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(255, 226, 150, 0.06) 175deg, rgba(255, 226, 150, 0.1) 180deg, rgba(255, 226, 150, 0.06) 185deg, transparent 200deg);
+  background: conic-gradient(from 0deg at 50% 0%, transparent 160deg, rgba(255, 226, 150, 0.05) 174deg, rgba(255, 226, 150, 0.085) 180deg, rgba(255, 226, 150, 0.05) 186deg, transparent 200deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 96%);
+  mask-image: linear-gradient(180deg, #000 30%, transparent 96%);
   filter: blur(8px);
 }
 
@@ -194,13 +197,15 @@ p {
   justify-content: center;
   gap: 10px;
   min-height: 54px;
-  padding: 0 28px;
+  padding: 9px 28px;
   border: 0;
   border-radius: 999px;
   font-family: var(--f-display);
   font-weight: 700;
   font-size: 16px;
+  line-height: 1.2;
   letter-spacing: 0.01em;
+  text-align: center;
   text-decoration: none;
   transition: transform 0.18s var(--ease), box-shadow 0.2s var(--ease), filter 0.2s;
   user-select: none;
@@ -412,6 +417,52 @@ p {
   align-self: end;
 }
 
+.hero-vincent::before,
+.welcome-card::before {
+  /* луч софита падает на Винсента и чуть покачивается */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3%;
+  width: 190%;
+  height: 170%;
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  background: conic-gradient(from 0deg at 50% 0%, transparent 163deg, rgba(255, 226, 150, 0.1) 171deg, rgba(255, 236, 180, 0.2) 180deg, rgba(255, 226, 150, 0.1) 189deg, transparent 197deg);
+  -webkit-mask-image: linear-gradient(180deg, transparent 4%, #000 34%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 4%, #000 34%, #000 82%, transparent 100%);
+  filter: blur(6px);
+  pointer-events: none;
+  animation: beam-sway 9s ease-in-out infinite alternate;
+}
+
+.hero-vincent .vincent {
+  position: relative;
+}
+
+@keyframes beam-sway {
+  from { transform: translateX(-50%) rotate(-2.2deg); }
+  to { transform: translateX(-50%) rotate(2.2deg); }
+}
+
+/* самоцветы на главной по очереди подпрыгивают: «нажми меня» */
+.hero-sheet .note .note-body {
+  animation: gem-wave 6.4s ease-in-out infinite;
+}
+
+.hero-sheet .note:nth-child(2) .note-body { animation-delay: 0.14s; }
+.hero-sheet .note:nth-child(3) .note-body { animation-delay: 0.28s; }
+.hero-sheet .note:nth-child(4) .note-body { animation-delay: 0.42s; }
+.hero-sheet .note:nth-child(5) .note-body { animation-delay: 0.56s; }
+.hero-sheet .note:nth-child(6) .note-body { animation-delay: 0.7s; }
+.hero-sheet .note:nth-child(7) .note-body { animation-delay: 0.84s; }
+.hero-sheet .note:nth-child(8) .note-body { animation-delay: 0.98s; }
+
+@keyframes gem-wave {
+  0%, 9%, 100% { transform: none; }
+  4.5% { transform: translateY(-4px) scale(1.14); }
+}
+
 .hero-copy h1 {
   font-size: clamp(30px, 5vw, 58px);
   font-weight: 800;
@@ -420,8 +471,12 @@ p {
 }
 
 .hero-copy h1 .line2 {
-  display: block;
   color: var(--gold);
+  background: linear-gradient(180deg, var(--gold-hi) 10%, var(--gold) 55%, #e0a63c 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(242, 196, 90, 0.35));
 }
 
 .hero-lead {
@@ -453,8 +508,12 @@ p {
 .stat {
   padding: 14px 16px;
   border-radius: var(--r-md);
-  background: rgba(255, 255, 255, 0.04);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.025));
   box-shadow: 0 0 0 1px var(--night-line) inset;
+}
+
+.stats-row .stat b {
+  color: var(--gold-hi);
 }
 
 .stat b {
@@ -503,7 +562,7 @@ p {
 }
 
 .mode h2 {
-  font-size: 19px;
+  font-size: clamp(16px, 1.5vw, 19px);
   margin-top: auto;
 }
 
@@ -520,19 +579,65 @@ p {
   color: var(--gold);
 }
 
+.mode::after {
+  /* мягкий блик в углу карточки */
+  content: "";
+  position: absolute;
+  right: -22%;
+  bottom: -46%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.07), transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Иконка режима. Картинка 1024×1024 с прозрачным фоном встаёт в тот же квадрат целиком,
+   эмодзи-заглушка сидит в медальоне с золотым кантом. */
 .mode-icon {
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
+  flex: none;
   display: grid;
   place-items: center;
-  font-size: 40px;
+  margin-bottom: 12px;
   line-height: 1;
 }
 
-.mode-icon img {
+.mode-icon .art {
   width: 100%;
   height: 100%;
+}
+
+.mode-icon img {
   object-fit: contain;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.45));
+}
+
+.mode-icon .art-emoji {
+  border-radius: 34%;
+  font-size: 34px;
+  background: radial-gradient(circle at 30% 20%, #fffdf6, var(--ivory) 48%, var(--ivory-2));
+  box-shadow: 0 0 0 1.5px rgba(197, 138, 40, 0.55) inset, 0 0 0 4px rgba(255, 255, 255, 0.05), 0 14px 22px -12px rgba(0, 0, 0, 0.9);
+  transition: transform 0.35s var(--spring);
+}
+
+.mode:hover .mode-icon .art {
+  transform: translateY(-2px) rotate(-4deg) scale(1.05);
+}
+
+.mode-icon img {
+  transition: transform 0.35s var(--spring);
+}
+
+.mode--path .mode-icon {
+  width: 88px;
+  height: 88px;
+}
+
+.mode--path .mode-icon .art-emoji {
+  font-size: 42px;
 }
 
 .mode--path {
@@ -579,7 +684,7 @@ p {
   display: grid;
   place-items: center;
   font-family: var(--f-display);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   background: rgba(255, 255, 255, 0.07);
   color: var(--text-3);
@@ -658,17 +763,86 @@ p {
   background: linear-gradient(170deg, #3d2b1a, #1b1745 80%);
 }
 
+.mode--practice {
+  background: linear-gradient(170deg, #2a2f86, #1b1745 78%);
+}
+
+/* низ высоких карточек: мини-лист с длительностями и мини-полка с наклейками */
+.mode--durations h2,
+.mode--shelf h2 {
+  margin-top: 0;
+}
+
+.mode-deco {
+  margin-top: auto;
+  pointer-events: none;
+}
+
+.mode--durations p,
+.mode--shelf p {
+  margin-bottom: 12px;
+}
+
+.mini-sheet {
+  padding: 4px 10px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(197, 138, 40, 0.35) inset, 0 14px 26px -18px rgba(0, 0, 0, 0.9);
+}
+
+.shelf-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 4px solid transparent;
+  border-image: linear-gradient(90deg, var(--gold-deep), var(--gold-hi), var(--gold-deep)) 1;
+}
+
+.shelf-mini-art,
+.shelf-mini-slot {
+  flex: 0 1 46px;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
+.shelf-mini-art {
+  object-fit: contain;
+  font-size: 30px;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+}
+
+.shelf-mini-slot {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.16) inset;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.mode--durations {
+  background: linear-gradient(170deg, #3f2478, #1b1745 80%);
+}
+
+.mode--shelf {
+  background: linear-gradient(170deg, #4a3a14, #1b1745 78%);
+}
+
 .home-foot {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px;
+  align-items: center;
   margin-top: 26px;
   font-size: 13.5px;
   color: var(--text-3);
 }
 
+.home-foot-links {
+  display: flex;
+  gap: 18px;
+}
+
 .link-btn {
+  min-height: 44px;
   border: 0;
   background: none;
   padding: 0;
@@ -1052,8 +1226,7 @@ p {
 }
 
 .pad {
-  margin: clamp(16px, 3vh, 28px) auto 0;
-  max-width: 900px;
+  margin: clamp(16px, 3vh, 28px) 0 0;
 }
 
 .gem-row {
@@ -1308,8 +1481,15 @@ p {
   z-index: 1;
   font-family: var(--f-display);
   font-weight: 700;
-  font-size: clamp(9px, 1.3vw, 13px);
+  font-size: clamp(10px, 1.3vw, 13px);
   line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+/* подпись «До» шире узкой клавиши на телефоне: клавиша До лежит выше соседних */
+.kw.is-c {
+  z-index: 1;
 }
 
 .kw-label small {
@@ -1365,13 +1545,27 @@ p {
   border-radius: 8px 8px 3px 3px;
   background: color-mix(in srgb, var(--oct-c) 22%, transparent);
   box-shadow: 0 -2px 0 var(--oct-c) inset;
+  min-height: 27px;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--oct-c);
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  container-type: inline-size;
+}
+
+/* тесной плашке хватает короткого имени, совсем узкая остаётся цветной закладкой */
+@container (max-width: 112px) {
+  .kbd-band-rest {
+    display: none;
+  }
+}
+
+@container (max-width: 50px) {
+  .kbd-band > span {
+    visibility: hidden;
+  }
 }
 
 /* ——— Путь (карта уроков) ——— */
@@ -1415,6 +1609,12 @@ p {
 .track-clef svg {
   width: 44px;
   height: 44px;
+}
+
+.track-clef .art {
+  width: 46px;
+  height: 46px;
+  font-size: 30px;
 }
 
 .track-head h2 {
@@ -1616,8 +1816,15 @@ p {
 
 .result-stars .star {
   font-size: clamp(48px, 9vw, 72px);
-  transform: scale(0.4);
-  opacity: 0.3;
+  line-height: 1;
+  transform: scale(0.86);
+  color: rgba(255, 255, 255, 0.1);
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.16);
+}
+
+.result-stars .star.is-on {
+  color: var(--gold);
+  -webkit-text-stroke: 0;
 }
 
 .result-stars .star.is-on {
@@ -1648,13 +1855,36 @@ p {
 }
 
 .mistake-list button {
+  min-height: 44px;
   border: 0;
-  padding: 8px 14px;
+  padding: 0 16px;
   border-radius: 999px;
   background: rgba(242, 103, 107, 0.14);
   box-shadow: 0 0 0 1px rgba(242, 103, 107, 0.4) inset;
   font-weight: 800;
-  font-size: 14px;
+  font-size: 15px;
+  transition: background 0.2s;
+}
+
+.mistake-list button:hover {
+  background: rgba(242, 103, 107, 0.24);
+}
+
+.mistake-sheet {
+  max-width: 440px;
+  margin: 0 auto 24px;
+}
+
+.mistake-sheet .sheet-staff {
+  max-width: 340px;
+}
+
+.mistake-sheet .staff .note-label {
+  font-size: 19px;
+}
+
+.result .field-label {
+  margin-top: 4px;
 }
 
 .result-actions {
@@ -1722,6 +1952,7 @@ p {
 .switch {
   display: flex;
   align-items: center;
+  min-height: 44px;
   gap: 12px;
   font-weight: 800;
   cursor: pointer;
@@ -1775,8 +2006,16 @@ p {
 }
 
 .welcome-card {
+  position: relative;
   width: min(100%, 560px);
   text-align: center;
+}
+
+.welcome-card::before {
+  bottom: 34%;
+  width: 150%;
+  height: 150%;
+  z-index: -1;
 }
 
 .welcome-card h1 {
@@ -1899,8 +2138,11 @@ p {
 .art-emoji {
   display: grid;
   place-items: center;
-  font-size: 92px;
   line-height: 1;
+}
+
+.award-art.art-emoji {
+  font-size: 92px;
 }
 
 .award-kicker {
@@ -1985,9 +2227,41 @@ p {
     padding-top: 22px;
   }
   .hero-vincent {
-    order: 2;
-    justify-self: center;
+    order: -1;
+    justify-self: stretch;
     width: 100%;
+  }
+  .hero-vincent::before {
+    display: none;
+  }
+  /* на телефоне Винсент встречает первым: он слева, облачко справа */
+  .hero .vincent--hero {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 10px;
+    text-align: left;
+  }
+  .hero .vincent--hero .vincent-stage {
+    width: 124px;
+    flex: none;
+  }
+  .hero .vincent--hero .bubble {
+    flex: 1;
+    margin: 0 0 22px;
+    padding: 12px 14px;
+    border-radius: 18px 18px 18px 6px;
+    font-size: 15.5px;
+  }
+  .hero .vincent--hero .bubble::after {
+    left: -6px;
+    bottom: 12px;
+    width: 14px;
+    height: 14px;
+    transform: rotate(45deg);
+    border-radius: 0 0 0 4px;
+  }
+  .hero-actions .btn {
+    flex: 1 1 100%;
   }
   .hero-actions {
     justify-content: center;
@@ -2012,16 +2286,52 @@ p {
     gap: 10px;
   }
   .mode {
-    padding: 16px;
+    padding: 14px;
     min-height: 150px;
   }
   .mode-icon {
-    width: 52px;
-    height: 52px;
-    font-size: 34px;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 10px;
+  }
+  .mode-icon .art-emoji {
+    font-size: 27px;
+  }
+  .mode--path {
+    padding: 18px;
+  }
+  .mode--path .mode-icon {
+    width: 68px;
+    height: 68px;
+  }
+  .mode--path .mode-icon .art-emoji {
+    font-size: 33px;
   }
   .mode h2 {
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  .mode--path h2,
+  .mode--map h2 {
+    font-size: 22px;
+  }
+  .mode--map h2 {
+    font-size: 18px;
+  }
+  .screen-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
     font-size: 17px;
+    line-height: 1.15;
+  }
+  .seg button {
+    flex: 1 1 auto;
+  }
+  .home-foot {
+    margin-top: 18px;
   }
   .mode p {
     font-size: 14px;
@@ -2063,6 +2373,36 @@ p {
     min-height: 0;
     font-size: 16px;
   }
+  .lesson .vincent--dock .vincent-stage {
+    width: 96px;
+  }
+  /* подписи нот в SVG ужимаются вместе со станом, на телефоне рисуем их крупнее */
+  .lesson .staff .note-label {
+    font-size: 20px;
+  }
+  /* «Назад», точки и «Проверим!» помещаются в одну строку на 360 px */
+  .slide-nav {
+    gap: 10px;
+  }
+  .slide-nav .btn {
+    flex: none;
+    padding-inline: 18px;
+    font-size: 15px;
+  }
+  .dots {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 5px;
+    overflow: hidden;
+  }
+  .dots span {
+    flex: none;
+    width: 7px;
+    height: 7px;
+  }
+  .dots span.is-on {
+    width: 20px;
+  }
   .vincent--dock .bubble::after {
     left: -6px;
     bottom: 10px;
@@ -2082,9 +2422,23 @@ p {
   .pad {
     position: sticky;
     bottom: 0;
+    margin-top: auto;
     margin-inline: calc(var(--pad-x) * -1);
     padding: 12px var(--pad-x) max(12px, env(safe-area-inset-bottom));
     background: linear-gradient(180deg, rgba(18, 15, 46, 0), rgba(18, 15, 46, 0.92) 26%);
+  }
+  /* игра: лист занимает свободную высоту, кнопки ответа лежат под большим пальцем */
+  .play-grid {
+    flex: 1 1 auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+    margin-bottom: 4px;
+  }
+  .play .vincent--dock {
+    min-height: 92px;
+  }
+  .play .sheet {
+    max-height: 460px;
   }
   .setup {
     grid-template-columns: 1fr;
@@ -2094,6 +2448,9 @@ p {
   }
   .result-grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+  .result-actions .btn-gold {
+    flex: 1 1 100%;
   }
   .stat {
     padding: 10px 12px;
@@ -2123,7 +2480,7 @@ p {
 }
 
 .play .sheet-staff {
-  max-width: 470px;
+  max-width: clamp(380px, 66vh, 580px);
 }
 
 @media (max-width: 760px) {
@@ -2145,10 +2502,7 @@ p {
 }
 
 /* невысокие окна ноутбуков: всё помещается без прокрутки */
-@media (min-width: 761px) and (max-height: 820px) {
-  .play .vincent--dock .vincent-stage {
-    width: 190px;
-  }
+@media (min-width: 761px) and (max-height: 720px) {
   .play .sheet-staff {
     max-width: 380px;
   }
@@ -2164,5 +2518,240 @@ p {
   }
   .kbd--answer .kbd {
     height: 120px;
+  }
+}
+
+/* ——— Экраны во всю высоту: урок и игра ——— */
+
+.lesson,
+.play,
+.rain-play {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - max(14px, env(safe-area-inset-top)) - max(28px, env(safe-area-inset-bottom)));
+}
+
+.lesson .lesson-stage {
+  flex: 1 1 auto;
+  align-content: center;
+}
+
+.lesson .slide-nav {
+  margin-top: 18px;
+}
+
+/* лист в игре не прыгает, когда у Винсента длинная подсказка: ряд держит высоту, облачко растёт вверх */
+.play .sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.play .sheet-staff {
+  width: 100%;
+  margin: auto;
+}
+
+@media (min-width: 761px) {
+  .play-grid {
+    flex: 1 1 auto;
+    align-items: stretch;
+    min-height: clamp(330px, 50vh, 470px);
+    max-height: 560px;
+  }
+  .play .vincent--dock {
+    align-self: end;
+  }
+  .play .vincent--dock .vincent-stage {
+    width: clamp(160px, 25vh, 250px);
+  }
+  .lesson .lesson-stage {
+    max-height: 640px;
+  }
+  .lesson .slide-nav {
+    margin-bottom: auto;
+  }
+  /* нотный дождь: сцена по центру окна, без пустоты под кнопками */
+  .rain-play .rain-grid {
+    margin-top: auto;
+  }
+  .rain-play .rain-pad {
+    margin-bottom: auto;
+  }
+}
+
+/* ——— Карточки выбора ключа ——— */
+
+.clef-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.clef-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 20px 12px 18px;
+  border: 0;
+  border-radius: 20px;
+  text-align: center;
+  color: var(--text);
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 16px 28px -22px #000;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background 0.25s;
+}
+
+.clef-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1.5px rgba(242, 196, 90, 0.5) inset, 0 20px 30px -20px #000;
+}
+
+.clef-card:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.clef-card[aria-pressed="true"] {
+  background: linear-gradient(170deg, rgba(242, 196, 90, 0.26), rgba(242, 196, 90, 0.08));
+  box-shadow: 0 0 0 2px var(--gold) inset, 0 0 30px -8px rgba(242, 196, 90, 0.7);
+}
+
+.clef-card-mark {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, #fffdf6, var(--ivory) 45%, var(--ivory-2));
+  box-shadow: 0 0 0 1px rgba(197, 138, 40, 0.5) inset, 0 0 0 4px rgba(255, 255, 255, 0.05), 0 10px 20px -10px rgba(0, 0, 0, 0.8);
+}
+
+.clef-card-mark svg {
+  width: 62%;
+  height: 62%;
+}
+
+.clef-card--both .clef-card-mark svg {
+  width: 40%;
+  height: 54%;
+  margin: 0 -2%;
+}
+
+.clef-card-text b {
+  display: block;
+  font-family: var(--f-display);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.clef-card-text span {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.panel > .field-hint + .btn {
+  margin-top: 18px;
+}
+
+.panel > .field:last-child,
+.panel > .field-hint:last-child {
+  margin-bottom: 0;
+}
+
+.panel-lead {
+  margin-bottom: 18px;
+  color: var(--text-2);
+}
+
+.panel-actions {
+  justify-content: flex-start;
+}
+
+.welcome-card .countdown {
+  font-size: 120px;
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 60px rgba(242, 196, 90, 0.55);
+}
+
+.countdown-card::before {
+  display: none;
+}
+
+.countdown-tip {
+  margin: 6px auto 0;
+}
+
+/* ——— Результат на широком экране: Винсент слева, итоги справа ——— */
+
+@media (min-width: 761px) {
+  .result {
+    display: grid;
+    grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+    column-gap: clamp(24px, 4vw, 52px);
+    align-content: center;
+    max-width: 980px;
+    min-height: calc(100dvh - 150px);
+    text-align: left;
+  }
+  .result > .vincent {
+    grid-column: 1;
+    grid-row: 1 / span 9;
+    align-self: center;
+  }
+  .result > :not(.vincent) {
+    grid-column: 2;
+  }
+  .result h2 {
+    margin-top: 0;
+  }
+  .result-stars,
+  .mistake-list,
+  .result-actions {
+    justify-content: flex-start;
+  }
+  .result-stars {
+    margin-left: -6px;
+  }
+  .mistake-sheet {
+    margin-left: 0;
+  }
+  .result-actions .btn {
+    padding-inline: 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* карточки ключей на телефоне: строками, медальон слева */
+  .clef-cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .clef-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 10px 16px 10px 10px;
+    text-align: left;
+  }
+  .clef-card-mark {
+    width: 56px;
+    height: 56px;
+  }
+  .mistake-list button {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  /* нотный дождь: лист посередине, кнопки внизу */
+  .rain-play .rain-grid {
+    margin-top: auto;
   }
 }

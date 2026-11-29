@@ -139,7 +139,7 @@ export function hintLine(id, clef) {
   if (chain.length <= 1) return `Это ${target}. Она живёт ${anchorPlace}: это домик ключа.`;
   if (chain.length > 6) return `Это ${target}. Она ${placeText(id, clef)}.`;
   const dir = stepsFromAnchor(id, clef).dir > 0 ? "вверх" : "вниз";
-  return `Это ${target}. Найди ${anchorName} ${anchorPlace} и шагай ${dir}: ${chain.join(", ")}.`;
+  return `Это ${target}. Найди ${anchorName} ${anchorPlace}, и шагай ${dir}: ${chain.join(", ")}.`;
 }
 
 export const WRONG_OPENERS = ["Почти!", "Ой, не та.", "Хм, давай посмотрим.", "Не страшно!"];

@@ -2,7 +2,8 @@
 // Три жизни, восемь уровней, каждые 8 пойманных нот скорость растёт.
 
 const CLEF_ORDER = ["treble", "bass", "both"];
-const LABELS = { treble: "Скрипичный", bass: "Басовый", both: "Оба" };
+const LABELS = { treble: "Скрипичный", bass: "Басовый", both: "Оба ключа" };
+const CLEF_NOTE = { treble: "Правая рука", bass: "Левая рука", both: "Два стана сразу" };
 const LETTER_KEYS = { c: 0, d: 1, e: 2, f: 3, g: 4, a: 5, b: 6 };
 
 const LIVES = 3;
@@ -68,9 +69,10 @@ export function mount(root, ctx) {
     ${vincent.vincentHtml({ pose: "catch", text: "Ноты летят к ключу! Назови самую левую, пока она не долетела. Три промаха, и концерт окончен.", size: "dock" })}
     <div class="panel">
       <div class="field"><span class="field-label">Выбери ключ</span>
-        <div class="seg" data-seg="clef">${CLEF_ORDER.map(
-          (c) => `<button type="button" data-value="${c}" aria-pressed="${c === lastClef}">${LABELS[c]}${best(c) ? ` (рекорд ${best(c)})` : ""}</button>`,
-        ).join("")}</div>
+        ${ui.clefCards(
+          CLEF_ORDER.map((c) => ({ value: c, label: LABELS[c], meta: best(c) ? `Рекорд: ${best(c)}` : CLEF_NOTE[c] })),
+          lastClef,
+        )}
       </div>
       <p class="field-hint">Отвечай кнопками или клавишами 1–7 на клавиатуре компьютера. Первая нота идёт медленно.</p>
       <button class="btn btn-gold btn-wide rain-start" type="button">Играть</button>

@@ -33,6 +33,10 @@
   margin: 0 auto;
 }
 
+.map-staff .staff .note-label {
+  font-size: 19px;
+}
+
 .map-name {
   min-height: 48px;
   margin-top: 4px;
@@ -108,7 +112,7 @@
 }
 
 .map-kbd-inner .kw-label {
-  font-size: clamp(9px, 1.1vw, 13px);
+  font-size: clamp(10px, 1.1vw, 13px);
 }
 
 .map-kbd-inner .kbd-band {
@@ -196,6 +200,9 @@
 @media (max-width: 760px) {
   .map-staff .staff {
     width: min(100%, 420px);
+  }
+  .map-staff .staff .note-label {
+    font-size: 21px;
   }
   .map-kbd-inner .kbd {
     height: 170px;

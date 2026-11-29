@@ -13,6 +13,7 @@ import { keyboardHtml, markKey } from "./engine/keyboard.js";
 import { mountQuiz } from "./engine/quiz.js";
 import { topBar, refreshBones, toast, award, burst, burstFrom, starsHtml, artHtml, checkMetaAwards } from "./engine/ui.js";
 import { LESSONS, TRACKS, lessonById, poolItems, isUnlocked } from "./data/lessons.js";
+import { STICKERS } from "./data/rewards.js";
 
 const app = document.querySelector("#app");
 let cleanup = null;
@@ -26,7 +27,7 @@ export const ctx = {
   notes,
   keyboard: { keyboardHtml, markKey },
   vincent: { vincentHtml, say, praiseLine, hintLine, wrongOpener, esc, fill },
-  ui: { topBar, refreshBones, toast, award, burst, burstFrom, starsHtml, artHtml, resultScreen, loadCss },
+  ui: { topBar, refreshBones, toast, award, burst, burstFrom, starsHtml, artHtml, resultScreen, loadCss, clefIcon, clefCards },
 };
 
 // Стили режима: css/<name>.css подключается один раз.
@@ -45,18 +46,29 @@ const ICON = {
   mute: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
 };
 
+// Знак ключа для медальонов. viewBox подогнан под контур глифа, чтобы оба ключа выглядели одного веса.
 function clefIcon(clef) {
-  const g = geometry({ minPos: -1, maxPos: 9, pad: 0.3 });
-  const name = clef === "treble" ? "gClef" : "fClef";
-  const y = clef === "treble" ? g.y(2) : g.y(6);
-  const h = g.height;
-  const pad = clef === "treble" ? 3.4 * S : 0;
-  return `<svg viewBox="${-4} ${-pad} ${3.6 * S} ${h + pad * 1.6}" aria-hidden="true"><g fill="#1e1a35">${glyph(name, 0, y)}</g></svg>`;
+  const [name, box] = clef === "treble" ? ["gClef", "-6 -94 66 154"] : ["fClef", "-6 -28 68 86"];
+  return `<svg viewBox="${box}" aria-hidden="true"><g fill="#1e1a35">${glyph(name, 0, 0)}</g></svg>`;
 }
 
 function brandSvg() {
   // золотой квадрат со скрипичным ключом
   return `<svg viewBox="-6 -50 46 70" aria-hidden="true"><g fill="#2b1a02">${glyph("gClef", 4, 0, "", 0.9)}</g></svg>`;
+}
+
+// Карточки выбора ключа (спринт, нотный дождь): медальон с ключом, название, подпись.
+// options: [{ value, label, meta }], selected — значение с aria-pressed="true" (или null, если выбор сразу запускает игру).
+function clefCards(options, selected = null) {
+  const mark = (v) => (v === "both" ? clefIcon("treble") + clefIcon("bass") : clefIcon(v));
+  return `<div class="clef-cards" data-seg="clef">${options
+    .map(
+      (o) => `<button type="button" class="clef-card clef-card--${o.value}" data-value="${o.value}"${selected == null ? "" : ` aria-pressed="${o.value === selected}"`}>
+      <span class="clef-card-mark" aria-hidden="true">${mark(o.value)}</span>
+      <span class="clef-card-text"><b>${esc(o.label)}</b><span>${esc(o.meta || "")}</span></span>
+    </button>`,
+    )
+    .join("")}</div>`;
 }
 
 // ——— Роутер ———
@@ -159,6 +171,10 @@ function home() {
   const bestRain = Math.max(0, ...Object.entries(st.best).filter(([k]) => k.startsWith("rain")).map(([, v]) => v));
   const scale = ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"];
 
+  // мини-полка: последние наклейки и пустые места под следующие
+  const owned = STICKERS.filter((x) => st.stickers.includes(x.id)).slice(-3);
+  const shelfMini = owned.map((x) => artHtml(x.art, x.emoji, "shelf-mini-art")).join("") + `<span class="shelf-mini-slot"></span>`.repeat(4 - owned.length);
+
   const pathDots = LESSONS.slice(0, 8)
     .map((l, i) => {
       const done = st.lessons[l.id]?.done;
@@ -183,11 +199,11 @@ function home() {
   <div class="hero">
     <div class="hero-vincent">${vincentHtml({ pose: doneCount ? "teacher" : "wave", text: greeting(), size: "hero", id: "hero-vincent" })}</div>
     <div class="hero-copy">
-      <h1>Учимся читать ноты</h1>
+      <h1>Учимся читать <span class="line2">ноты</span></h1>
       <p class="hero-lead">Скрипичный и басовый ключ, все октавы и настоящий концертный рояль. Я подскажу, где какая нота живёт.</p>
       <div class="sheet hero-sheet">
         ${staffSvg({ clef: "treble", notes: scale.map((id) => ({ id, state: "gem", duration: "quarter" })), width: 520, minPos: -4, maxPos: 13, title: "Гамма до мажор: нажми на ноты" })}
-        <p class="tap-tip">Нажми на любую ноту, чтобы услышать её.</p>
+        <p class="tap-tip">Нажми на ноту и послушай её</p>
       </div>
       <div class="hero-actions">
         ${next ? `<a class="btn btn-gold" href="#/lesson/${next.id}">${doneCount ? "Продолжить" : "Начать первый урок"}: ${esc(next.title)}</a>` : `<a class="btn btn-gold" href="#/path">Путь пройден! Открыть уроки</a>`}
@@ -247,17 +263,19 @@ function home() {
       <span class="mode-icon">${artHtml("icon-durations", "🥁")}</span>
       <h2>Длительности</h2>
       <p>Целая, половинная, четверть. Сколько считать каждую.</p>
+      <div class="mode-deco sheet mini-sheet" aria-hidden="true">${staffSvg({ clef: "treble", showClef: false, width: 330, minPos: -2, maxPos: 10, notes: [["G4", "whole"], ["A4", "half"], ["B4", "quarter"], ["C5", "eighth"]].map(([id, duration]) => ({ id, duration, state: "gem" })) })}</div>
     </a>
     <a class="mode mode--shelf" href="#/shelf">
       <span class="mode-icon">${artHtml("icon-shelf", "🏆")}</span>
       <h2>Полка наград</h2>
-      <p>${st.stickers.length ? `Наклеек: ${st.stickers.length}. Собери все!` : "Наклейки за уроки и рекорды."}</p>
+      <p>${st.stickers.length ? `Наклеек: ${st.stickers.length} из ${STICKERS.length}. Собери все!` : "Наклейки за уроки и рекорды."}</p>
+      <div class="mode-deco shelf-mini" aria-hidden="true">${shelfMini}</div>
     </a>
   </nav>
 
   <footer class="home-foot">
     <span>Рояль Salamander Grand Piano (CC-BY), нотные знаки Bravura (OFL), звуки Pixabay.</span>
-    <span><button class="link-btn rename" type="button">Сменить имя</button> · <button class="link-btn reset" type="button">Начать заново</button></span>
+    <span class="home-foot-links"><button class="link-btn rename" type="button">Сменить имя</button><button class="link-btn reset" type="button">Начать заново</button></span>
   </footer>
 </section>`;
 
@@ -385,7 +403,7 @@ function lesson(id) {
     const s = l.slides[slide];
     const isLast = slide === l.slides.length - 1;
     const ns = slideNotes(s);
-    app.innerHTML = `<section class="screen">
+    app.innerHTML = `<section class="screen lesson">
       ${topBar({ title: l.title, back: "#/path" })}
       <div class="lesson-stage">
         ${vincentHtml({ pose: s.pose || l.pose, text: s.text, size: "dock" })}
@@ -674,14 +692,14 @@ function sprint() {
     app.innerHTML = `<section class="screen">
       ${topBar({ title: "Спринт 60 секунд", back: "#/" })}
       <div class="setup">
-        ${vincentHtml({ pose: "sprint", text: "Одна минута. Называй ноты как можно быстрее. Ошибся? Не страшно, сразу следующая!", size: "dock" })}
+        ${vincentHtml({ pose: "sprint", text: "Одна минута. Называй ноты как можно быстрее. Ошибка? Не страшно, сразу следующая!", size: "dock" })}
         <div class="panel">
-          <div class="field"><span class="field-label">Выбери ключ</span>
-            <div class="seg" data-seg="clef">
-              <button type="button" data-value="treble">Скрипичный${best("treble") ? ` (рекорд ${best("treble")})` : ""}</button>
-              <button type="button" data-value="bass">Басовый${best("bass") ? ` (рекорд ${best("bass")})` : ""}</button>
-              <button type="button" data-value="both">Оба${best("both") ? ` (рекорд ${best("both")})` : ""}</button>
-            </div>
+          <div class="field"><span class="field-label">Выбери ключ, и сразу старт</span>
+            ${clefCards([
+              { value: "treble", label: "Скрипичный", meta: best("treble") ? `Рекорд: ${best("treble")}` : "Правая рука" },
+              { value: "bass", label: "Басовый", meta: best("bass") ? `Рекорд: ${best("bass")}` : "Левая рука" },
+              { value: "both", label: "Оба ключа", meta: best("both") ? `Рекорд: ${best("both")}` : "Вперемешку" },
+            ])}
           </div>
           <p class="field-hint">Ответ кнопками или клавишами 1–7 на клавиатуре компьютера.</p>
         </div>
@@ -698,7 +716,7 @@ function sprint() {
     const items = (clef === "both" ? ["treble", "bass"] : [clef]).flatMap((c) => rangeFor(c).map((id) => ({ id, clef: c })));
     // отсчёт 3-2-1
     let n = 3;
-    app.innerHTML = `<section class="screen welcome"><div class="welcome-card"><h1 class="countdown" style="font-size:120px;color:var(--gold)">3</h1><p class="hero-lead" style="margin:auto">Приготовься…</p></div></section>`;
+    app.innerHTML = `<section class="screen welcome"><div class="welcome-card countdown-card"><h1 class="countdown">3</h1><p class="hero-lead countdown-tip">Приготовься…</p></div></section>`;
     const el = app.querySelector(".countdown");
     sfx("tick");
     countdown = setInterval(() => {
@@ -766,8 +784,8 @@ function hard() {
       <div class="setup">
         ${vincentHtml({ pose: "sleep", text: "Пока трудных нот нет! Я запоминаю, где ты ошибаешься, и потом собираю тренировку. Поиграй в уроки или тренажёр.", size: "dock" })}
         <div class="panel">
-          <p style="margin-bottom:18px;color:var(--text-2)">Нужно хотя бы три ноты, в которых были ошибки.</p>
-          <div class="result-actions" style="justify-content:flex-start"><a class="btn btn-gold" href="#/path">К урокам</a><a class="btn btn-ghost" href="#/practice">В тренажёр</a></div>
+          <p class="panel-lead">Нужно хотя бы три ноты, в которых были ошибки.</p>
+          <div class="result-actions panel-actions"><a class="btn btn-gold" href="#/path">К урокам</a><a class="btn btn-ghost" href="#/practice">В тренажёр</a></div>
         </div>
       </div>
     </section>`;

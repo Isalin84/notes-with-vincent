@@ -31,7 +31,13 @@ export function keyboardHtml({ from = "C4", to = "B4", labels = "none", bands = 
       else groups.push({ octave: o, count: 1 });
     }
     bandRow = `<div class="kbd-bands">${groups
-      .map((g) => `<div class="kbd-band oct-${g.octave}" style="flex:${g.count}"><span>${g.count >= 3 ? OCTAVES[g.octave].name : OCTAVES[g.octave].short}</span></div>`)
+      .map((g) => {
+        // Полное имя прячет слово «октава», когда плашке тесно (container query в styles.css).
+        const { name, short } = OCTAVES[g.octave];
+        const splittable = name.startsWith(`${short} `);
+        const text = g.count < 3 ? short : splittable ? `${short}<span class="kbd-band-rest">${name.slice(short.length)}</span>` : name;
+        return `<div class="kbd-band oct-${g.octave}" style="flex:${g.count}"><span>${text}</span></div>`;
+      })
       .join("")}</div>`;
   }
 
