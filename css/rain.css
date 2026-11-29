@@ -1,0 +1,304 @@
+/* Нотный дождь */
+
+.rain-screen {
+  position: relative;
+}
+
+.rain-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.rain-sky span {
+  position: absolute;
+  top: -40px;
+  font-size: 26px;
+  color: var(--gold);
+  opacity: 0;
+  animation: rain-fall 9s linear infinite;
+}
+
+.rain-sky span:nth-child(1) { left: 6%; animation-delay: 0s; }
+.rain-sky span:nth-child(2) { left: 22%; animation-delay: 2.6s; animation-duration: 11s; }
+.rain-sky span:nth-child(3) { left: 40%; animation-delay: 5.1s; }
+.rain-sky span:nth-child(4) { left: 58%; animation-delay: 1.4s; animation-duration: 12s; }
+.rain-sky span:nth-child(5) { left: 76%; animation-delay: 3.8s; }
+.rain-sky span:nth-child(6) { left: 92%; animation-delay: 6.5s; animation-duration: 10s; }
+
+@keyframes rain-fall {
+  0% { transform: translateY(0) rotate(-8deg); opacity: 0; }
+  12% { opacity: 0.16; }
+  80% { opacity: 0.12; }
+  100% { transform: translateY(105vh) rotate(10deg); opacity: 0; }
+}
+
+.rain-screen > *:not(.rain-sky) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Шапка: жизни, счёт, пауза */
+.rain-hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rain-lives {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.rain-heart {
+  width: 22px;
+  height: 22px;
+  color: #ff6b73;
+  filter: drop-shadow(0 0 6px rgba(255, 107, 115, 0.55));
+  transition: color 0.3s, filter 0.3s, transform 0.3s var(--spring);
+}
+
+.rain-heart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rain-heart.is-lost {
+  color: rgba(255, 255, 255, 0.2);
+  filter: none;
+  transform: scale(0.8);
+}
+
+.rain-lives.is-hit {
+  animation: shake 0.45s ease;
+}
+
+.rain-score {
+  min-width: 44px;
+  justify-content: center;
+}
+
+.rain-score b {
+  color: var(--gold-hi);
+  font-variant-numeric: tabular-nums;
+}
+
+.rain-pause-btn {
+  flex: none;
+}
+
+/* Раскладка игры */
+.rain-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 230px) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(14px, 2.4vw, 30px);
+}
+
+.rain-grid .vincent--dock .vincent-stage {
+  width: min(100%, 190px);
+}
+
+.rain-grid .vincent--dock .bubble {
+  min-height: 72px;
+}
+
+.rain-sheet {
+  overflow: hidden;
+}
+
+.rain-hint {
+  font-size: 14px;
+  font-weight: 700;
+  color: #6d6688;
+  text-align: right;
+}
+
+.rain-field {
+  position: relative;
+  margin-top: 6px;
+  user-select: none;
+}
+
+.rain-svg {
+  touch-action: manipulation;
+}
+
+.rain-sheet.is-hit {
+  animation: rain-hit 0.6s ease;
+}
+
+@keyframes rain-hit {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(197, 138, 40, 0.35) inset, 0 30px 60px -28px rgba(0, 0, 0, 0.9); }
+  25% { box-shadow: 0 0 0 4px rgba(210, 60, 67, 0.75) inset, 0 0 50px -6px rgba(210, 60, 67, 0.7); }
+}
+
+/* Линия ключа: куда нельзя пускать ноты */
+.staff .rain-goal {
+  fill: rgba(242, 196, 90, 0.22);
+}
+
+/* Летящая нота */
+.rain-note .rain-halo {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.rain-note .note-label {
+  opacity: 0;
+  paint-order: stroke;
+  stroke: var(--ivory);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.rain-note.is-target .rain-halo {
+  opacity: 1;
+  fill: rgba(242, 196, 90, 0.2);
+  filter: drop-shadow(0 0 8px rgba(242, 196, 90, 0.95));
+  animation: halo-pulse 1.1s ease-in-out infinite;
+}
+
+.rain-note.is-target .head {
+  filter: drop-shadow(0 0 3px rgba(197, 138, 40, 0.9));
+}
+
+@keyframes halo-pulse {
+  50% { stroke-width: 5; }
+}
+
+/* Поймана: лопается */
+.rain-note.is-caught {
+  pointer-events: none;
+}
+
+.rain-note.is-caught .note-body,
+.rain-note.is-caught .ledgers {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rain-pop 0.4s var(--ease) forwards;
+}
+
+.rain-note.is-caught .head,
+.rain-note.is-caught .ledger {
+  fill: #1f9a62;
+}
+
+@keyframes rain-pop {
+  40% { transform: scale(1.5); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+/* Упала: красная, с подписью */
+.rain-note.is-lost {
+  pointer-events: none;
+  animation: rain-lost 1.4s ease forwards;
+}
+
+.rain-note.is-lost .head,
+.rain-note.is-lost .stem,
+.rain-note.is-lost .ledger {
+  fill: #d23c43;
+}
+
+.rain-note.is-lost .note-label {
+  opacity: 1;
+  fill: #b02a31;
+}
+
+@keyframes rain-lost {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Пауза */
+.rain-pause {
+  position: absolute;
+  inset: -6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border-radius: var(--r-lg);
+  background: rgba(253, 247, 232, 0.92);
+  backdrop-filter: blur(4px);
+  z-index: 2;
+}
+
+.rain-pause[hidden] {
+  display: none;
+}
+
+.rain-pause-title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(24px, 4vw, 34px);
+  color: var(--ink);
+}
+
+.rain-pad {
+  max-width: 900px;
+}
+
+.rain-play.is-paused .rain-pad {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.rain-start {
+  margin-top: 6px;
+}
+
+/* Телефон */
+@media (max-width: 640px) {
+  .rain-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .rain-grid .vincent--dock .vincent-stage {
+    width: 64px;
+  }
+  .rain-grid .vincent--dock .bubble {
+    min-height: 0;
+  }
+  .rain-heart {
+    width: 19px;
+    height: 19px;
+  }
+  .rain-hud {
+    gap: 5px;
+  }
+  .rain-screen .screen-top {
+    gap: 8px;
+  }
+  .rain-hint {
+    display: none;
+  }
+  .rain-play .screen-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rain-play .screen-top {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain-sky {
+    display: none;
+  }
+  .rain-note.is-target .rain-halo {
+    animation: none;
+  }
+}

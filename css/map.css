@@ -1,0 +1,212 @@
+/* Режим «Карта октав» */
+
+.map-screen .map-stage {
+  align-items: start;
+  margin-bottom: 18px;
+}
+
+.map-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.map-sheet .clef-tag {
+  transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+}
+
+.map-sheet .clef-tag[class*="oct-"] {
+  color: color-mix(in srgb, var(--oct-c) 55%, #1e1a35);
+  background: color-mix(in srgb, var(--oct-c) 24%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--oct-c) 70%, transparent) inset;
+}
+
+.map-round {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: #6d6688;
+}
+
+.map-staff .staff {
+  width: min(100%, 580px, calc(46vh * 1.5));
+  height: auto;
+  margin: 0 auto;
+}
+
+.map-name {
+  min-height: 48px;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.map-name-text {
+  display: inline-block;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(22px, 3.4vw, 32px);
+  line-height: 1.2;
+  color: var(--ink);
+  animation: map-name-in 0.35s var(--spring);
+}
+
+.map-name-text b {
+  font-weight: 700;
+  color: color-mix(in srgb, var(--gem) 58%, #1e1a35);
+}
+
+.map-name-empty {
+  font-size: clamp(18px, 2.6vw, 24px);
+  color: #8a83a6;
+  animation: none;
+}
+
+@keyframes map-name-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+}
+
+.map-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 2px auto 0;
+  max-width: 520px;
+  text-align: center;
+  font-size: clamp(15px, 1.8vw, 17px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #5d5679;
+}
+
+.map-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--oct-c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--oct-c) 28%, transparent);
+}
+
+/* Клавиатура: на телефоне скроллится только этот контейнер */
+.map-kbd-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0 16px;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.map-kbd-inner {
+  width: 100%;
+}
+
+.map-kbd-inner .kbd {
+  height: clamp(140px, 21vh, 200px);
+}
+
+.map-kbd-inner .kw-label {
+  font-size: clamp(9px, 1.1vw, 13px);
+}
+
+.map-kbd-inner .kbd-band {
+  padding: 5px 4px;
+  font-size: 13px;
+}
+
+.map-kbd-inner .kw.is-correct,
+.map-kbd-inner .kw.is-hint {
+  z-index: 1;
+}
+
+.map-kbd-inner .kb.is-lit {
+  background: linear-gradient(180deg, #6d5bd0, #2b2060 85%);
+  transform: translateY(2px);
+}
+
+.map-kbd-inner .kb.is-playable:active {
+  transform: translateY(2px);
+}
+
+.map-scroll-tip {
+  display: none;
+  margin: -8px 0 12px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+/* Управление */
+.map-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.map-controls .oct-row {
+  margin-top: 0;
+}
+
+.map-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+}
+
+.map-chip:active {
+  transform: scale(0.96);
+}
+
+.map-chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 1.5px var(--oct-c) inset;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.map-chip.is-seen .map-chip-dot {
+  background: var(--oct-c);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--oct-c) 70%, transparent);
+}
+
+.map-chip.is-playing {
+  background: color-mix(in srgb, var(--oct-c) 30%, transparent);
+}
+
+.map-explore {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.map-game {
+  min-width: min(100%, 280px);
+}
+
+@media (max-width: 760px) {
+  .map-staff .staff {
+    width: min(100%, 420px);
+  }
+  .map-kbd-inner .kbd {
+    height: 170px;
+  }
+  .map-scroll-tip {
+    display: block;
+  }
+  .map-name {
+    min-height: 40px;
+  }
+  .map-info {
+    min-height: 40px;
+  }
+}

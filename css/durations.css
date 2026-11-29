@@ -1,0 +1,409 @@
+/* Режим «Длительности нот». */
+
+.dur-layout {
+  display: grid;
+  gap: 22px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .dur-layout {
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 32px;
+  }
+  .dur-side {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.dur-side {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.dur-side .vincent {
+  width: 100%;
+  max-width: 340px;
+}
+
+.dur-progress {
+  min-height: 24px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--gold-hi);
+}
+
+.dur-main {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+
+.dur-cards {
+  display: grid;
+  gap: 14px;
+}
+
+/* ——— Карточка ——— */
+
+.dur-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--r-lg);
+  text-align: left;
+  color: var(--text);
+  background: linear-gradient(165deg, rgba(38, 32, 90, 0.85), rgba(27, 23, 69, 0.85));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  transition: transform 0.2s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.dur-card:hover {
+  box-shadow: 0 0 0 1px rgba(242, 196, 90, 0.4) inset;
+}
+
+.dur-card:active {
+  transform: scale(0.99);
+}
+
+.dur-card.is-playing {
+  box-shadow: 0 0 0 2px var(--gold) inset, 0 0 40px -10px rgba(242, 196, 90, 0.55);
+}
+
+@media (min-width: 560px) {
+  .dur-card {
+    grid-template-columns: 210px 1fr;
+    gap: 20px;
+    align-items: center;
+    padding: 16px;
+  }
+}
+
+.dur-sheet {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px 6px;
+  border-radius: var(--r-md);
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--ivory), var(--ivory-2));
+  box-shadow: 0 0 0 1px rgba(197, 138, 40, 0.35) inset;
+}
+
+.dur-sheet-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1.6;
+  min-width: 0;
+}
+
+.dur-sheet-col--rest {
+  flex: 1;
+  border-left: 1px dashed rgba(30, 26, 53, 0.2);
+  padding-left: 8px;
+}
+
+.dur-sheet .staff {
+  width: auto;
+  max-width: 100%;
+  height: 132px;
+}
+
+.dur-cap {
+  font-size: 13px;
+  font-weight: 800;
+  color: #6d6688;
+}
+
+.dur-info {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dur-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.dur-name {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 19px;
+}
+
+.dur-count {
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 14px;
+  color: #2b1a02;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+}
+
+.dur-heard {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ok);
+}
+
+.dur-heard::before {
+  content: "✓ ";
+}
+
+.dur-analogy {
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+/* полоса долей */
+.dur-beats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+}
+
+.dur-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: linear-gradient(90deg, rgba(242, 196, 90, 0.05), rgba(242, 196, 90, 0.22));
+  pointer-events: none;
+}
+
+.dur-fill.is-run {
+  width: 100%;
+  transition: width calc(60s / 72 * 4) linear;
+}
+
+.dur-beat {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 6px 2px 7px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.12s, color 0.12s;
+}
+
+.dur-beat[data-beat="0"] {
+  border-left: 0;
+}
+
+.dur-beat b {
+  font-family: var(--f-display);
+  font-size: 17px;
+  line-height: 1.2;
+  color: var(--text-2);
+}
+
+.dur-beat i {
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.dur-beat.is-on {
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+}
+
+.dur-beat.is-on b,
+.dur-beat.is-on i {
+  color: #2b1a02;
+}
+
+.dur-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gold-hi);
+}
+
+.dur-play svg {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  box-shadow: 0 0 0 1px rgba(242, 196, 90, 0.4) inset;
+}
+
+.dur-play .ic-stop {
+  display: none;
+}
+
+.is-playing .dur-play .ic-play {
+  display: none;
+}
+
+.is-playing .dur-play .ic-stop {
+  display: inline;
+}
+
+.dur .staff .is-hit .note-body,
+.dur .staff.dur-note-svg .note.is-hit .note-body {
+  animation: dur-hit 0.3s var(--spring);
+}
+
+@keyframes dur-hit {
+  40% { transform: scale(1.22); }
+}
+
+/* ——— Нотное дерево ——— */
+
+.dur-tree-title {
+  font-size: clamp(19px, 2.4vw, 24px);
+}
+
+.dur-tree-lead {
+  margin: 6px 0 16px;
+  color: var(--text-2);
+  font-size: 15.5px;
+}
+
+.dur-tree-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.tree-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  border: 0;
+  border-radius: 14px;
+  text-align: left;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 0 0 1px var(--night-line) inset;
+  transition: box-shadow 0.2s, background 0.2s;
+}
+
+.tree-row:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.tree-row.is-playing {
+  box-shadow: 0 0 0 2px var(--gold) inset;
+}
+
+.tree-name {
+  padding: 0 6px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.tree-name small {
+  margin-left: 8px;
+  font-family: var(--f-display);
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.tree-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 4px;
+}
+
+.tree-cell {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  min-width: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--ivory), var(--ivory-2));
+  box-shadow: 0 0 0 1px rgba(197, 138, 40, 0.35) inset;
+  transition: background 0.12s, transform 0.18s var(--spring);
+}
+
+.tree-cell .tree-sym {
+  height: 46px;
+  width: auto;
+  max-width: 100%;
+}
+
+.tree-sym--whole {
+  height: 24px !important;
+}
+
+.tree-cell.is-done {
+  background: linear-gradient(180deg, #f6e3a8, #e8cd80);
+}
+
+.tree-cell.is-now {
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+  transform: translateY(-2px) scale(1.04);
+}
+
+.tree-sym .n-idle .note-body path,
+.tree-sym .n-idle .note-body rect:not(.hit) {
+  fill: var(--ink);
+}
+
+@media (min-width: 640px) {
+  .tree-row {
+    grid-template-columns: 130px 1fr;
+    align-items: center;
+    gap: 10px;
+  }
+  .tree-name small {
+    display: block;
+    margin: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  /* на телефоне 16 шестнадцатых не помещаются */
+  .tree-row--sixteenth {
+    display: none;
+  }
+  .tree-cell {
+    height: 52px;
+  }
+  .tree-row--eighth .tree-sym {
+    height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dur-fill.is-run {
+    transition: none;
+  }
+  .dur-card,
+  .tree-cell {
+    transition: none;
+  }
+  .dur .staff .is-hit .note-body {
+    animation: none;
+  }
+  .tree-cell.is-now {
+    transform: none;
+  }
+}

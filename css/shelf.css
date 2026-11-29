@@ -1,0 +1,314 @@
+/* Режим «Полка наград»: тёмное стекло, золотая кромка. */
+
+.shelf-layout {
+  display: grid;
+  gap: 22px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .shelf-layout {
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 32px;
+  }
+  .shelf-side {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.shelf-side {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+
+.shelf-side .vincent {
+  width: 100%;
+  max-width: 340px;
+}
+
+.shelf-side .btn {
+  min-width: 200px;
+}
+
+.shelf-main {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* ——— Счётчик ——— */
+
+.shelf-meter {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+}
+
+.shelf-meter-text {
+  flex: none;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.shelf-meter-text b {
+  font-family: var(--f-display);
+  font-size: 34px;
+  color: var(--gold-hi);
+}
+
+.shelf-meter-text span {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.shelf-bar {
+  flex: 1;
+  height: 14px;
+  min-width: 60px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09) inset;
+}
+
+.shelf-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-hi));
+  box-shadow: 0 0 14px rgba(242, 196, 90, 0.6);
+  transition: width 0.8s var(--ease);
+}
+
+/* ——— Витрина ——— */
+
+.shelf-case {
+  display: grid;
+  gap: 0;
+  padding: 14px 14px 18px;
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgba(242, 196, 90, 0.12), transparent 70%),
+    linear-gradient(180deg, rgba(20, 16, 54, 0.92), rgba(10, 8, 30, 0.96));
+  box-shadow:
+    0 0 0 1.5px rgba(242, 196, 90, 0.55) inset,
+    0 0 0 7px rgba(255, 255, 255, 0.03),
+    0 30px 60px -28px rgba(0, 0, 0, 0.9);
+}
+
+.shelf-row {
+  position: relative;
+  padding-top: 8px;
+}
+
+.shelf-row + .shelf-row {
+  margin-top: 8px;
+}
+
+.shelf-items {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
+  padding: 0 4px 10px;
+}
+
+/* полка: золотая кромка и тёмное дерево */
+.shelf-plank {
+  position: relative;
+  height: 16px;
+  margin-top: -2px;
+  border-radius: 4px 4px 10px 10px;
+  background:
+    linear-gradient(180deg, var(--gold-hi) 0 3px, var(--gold-deep) 3px 5px, transparent 5px),
+    linear-gradient(180deg, #4a2c3a, #2a1630);
+  box-shadow: 0 14px 22px -8px rgba(0, 0, 0, 0.8), 0 -1px 0 rgba(255, 255, 255, 0.12) inset;
+}
+
+.shelf-plank::after {
+  /* отражение света под полкой */
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 100%;
+  height: 10px;
+  background: radial-gradient(50% 100% at 50% 0%, rgba(242, 196, 90, 0.18), transparent);
+}
+
+.sticker-slot {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 44px;
+  padding: 8px 4px 6px;
+  border: 0;
+  border-radius: var(--r-md);
+  color: var(--text);
+  text-align: center;
+  background: transparent;
+  transition: transform 0.2s var(--spring), background 0.2s;
+}
+
+.sticker-slot:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sticker-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(60px, 11vw, 92px);
+  height: clamp(60px, 11vw, 92px);
+}
+
+.sticker-art .art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
+}
+
+.sticker-art .art-emoji {
+  font-size: clamp(44px, 8vw, 66px);
+}
+
+.sticker-title {
+  font-family: var(--f-body);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.sticker-how {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.sticker-slot.is-owned .sticker-art::before {
+  /* мягкое сияние за полученной наклейкой */
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(242, 196, 90, 0.28), transparent);
+}
+
+.sticker-slot.is-locked .art {
+  filter: grayscale(1) brightness(0.7) contrast(0.9);
+  opacity: 0.35;
+}
+
+.sticker-slot.is-locked .sticker-title {
+  color: var(--text-2);
+}
+
+.sticker-lock {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 50%;
+  color: var(--text-2);
+  background: rgba(10, 8, 30, 0.85);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+}
+
+.sticker-slot.is-pop .sticker-art {
+  animation: sticker-hop 0.65s var(--spring);
+}
+
+.sticker-slot.is-nope .sticker-art {
+  animation: sticker-nope 0.4s ease;
+}
+
+@keyframes sticker-hop {
+  25% { transform: translateY(-16px) scale(1.12) rotate(-6deg); }
+  55% { transform: translateY(0) scale(0.96) rotate(3deg); }
+}
+
+@keyframes sticker-nope {
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* ——— Рекорды ——— */
+
+.shelf-records {
+  display: grid;
+  gap: 10px;
+}
+
+.shelf-h {
+  font-size: clamp(19px, 2.4vw, 24px);
+}
+
+.shelf-sub {
+  margin-top: 6px;
+  font-family: var(--f-body);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--gold);
+}
+
+.shelf-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.shelf-stats--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.shelf .stat {
+  padding: 12px 14px;
+}
+
+@media (max-width: 640px) {
+  .sticker-title {
+    font-size: 13px;
+  }
+  .sticker-slot.is-owned .sticker-how {
+    display: none;
+  }
+  .shelf-stats--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shelf-case {
+    padding: 10px 8px 14px;
+  }
+  .shelf .stat b {
+    font-size: 20px;
+  }
+  .shelf-meter {
+    padding: 14px;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf-bar i,
+  .sticker-slot {
+    transition: none;
+  }
+  .sticker-slot.is-pop .sticker-art,
+  .sticker-slot.is-nope .sticker-art {
+    animation: none;
+  }
+}
