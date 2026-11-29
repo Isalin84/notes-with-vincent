@@ -2755,3 +2755,211 @@ p {
     margin-top: auto;
   }
 }
+
+/* ——— Best Practice AI ——— */
+
+.bp-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 26px;
+  padding: 18px 22px;
+  border-radius: var(--r-lg);
+  text-decoration: none;
+  background:
+    radial-gradient(360px 160px at 0% 50%, rgba(212, 175, 55, 0.16), transparent 70%),
+    linear-gradient(165deg, rgba(11, 29, 58, 0.92), rgba(27, 23, 69, 0.92));
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.bp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1.5px rgba(212, 175, 55, 0.6) inset, 0 22px 44px -22px rgba(0, 0, 0, 0.9);
+}
+
+.bp-logo {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.5), 0 0 26px rgba(212, 175, 55, 0.35);
+}
+
+.bp-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.bp-text b {
+  display: block;
+  font-family: var(--f-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: #d4af37;
+}
+
+.bp-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: 14.5px;
+  color: var(--text-2);
+}
+
+.bp-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 15px;
+  color: #d4af37;
+  box-shadow: 0 0 0 1.5px rgba(212, 175, 55, 0.55) inset;
+}
+
+.bp-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 22px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-3);
+  text-decoration: none;
+}
+
+.bp-mini img {
+  border-radius: 50%;
+}
+
+.bp-mini b {
+  color: #d4af37;
+}
+
+@media (max-width: 760px) {
+  .bp-card {
+    flex-wrap: wrap;
+    gap: 12px 14px;
+    padding: 16px;
+  }
+  .bp-logo {
+    width: 60px;
+    height: 60px;
+  }
+  .bp-link {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* чёрные клавиши: состояния */
+.kb.is-playable:active,
+.kb.is-down {
+  background: linear-gradient(180deg, #3a3458 0%, #1a1630 80%);
+  transform: translateY(1px);
+}
+.kb.is-correct {
+  background: linear-gradient(180deg, #49c99a, #1f7a57);
+}
+.kb.is-wrong {
+  background: linear-gradient(180deg, #f48a8e, #a3262c);
+  animation: shake 0.4s;
+}
+.kb.is-hint {
+  background: linear-gradient(180deg, #ffe39a, #c58a28);
+  animation: hint-pulse 1.1s ease-in-out infinite;
+  box-shadow: 0 0 18px rgba(242, 196, 90, 0.8);
+}
+.kb.is-lit {
+  background: linear-gradient(180deg, #ffe39a, #b9822a);
+}
+
+/* ——— Ряд знаков ♭ / без знака / ♯ ——— */
+.alt-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.alt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  min-width: 112px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.18) inset;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+.alt-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.alt-sign {
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--gold-hi);
+}
+
+.alt-btn.is-picked {
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+  color: #2b1a02;
+  box-shadow: 0 8px 18px -10px rgba(242, 196, 90, 0.9);
+}
+
+.alt-btn.is-picked .alt-sign {
+  color: #2b1a02;
+}
+
+.alt-btn.is-hint {
+  animation: hint-pulse 1.1s ease-in-out infinite;
+  box-shadow: 0 0 0 3px var(--gold-hi), 0 0 24px 4px rgba(242, 196, 90, 0.7);
+}
+
+.alt-btn.is-wrong {
+  animation: shake 0.42s ease;
+  box-shadow: 0 0 0 2px var(--bad) inset;
+}
+
+.alt-btn.is-correct {
+  box-shadow: 0 0 0 3px #fff, 0 0 22px rgba(63, 195, 138, 0.6);
+}
+
+@media (max-width: 760px) {
+  .alt-row {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .alt-btn {
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 14px;
+    min-height: 44px;
+  }
+}
+
+/* ветка «Диезы и бемоли» — на всю ширину, уроки в две колонки */
+.track--signs {
+  grid-column: 1 / -1;
+  background: linear-gradient(165deg, rgba(23, 50, 70, 0.85), rgba(27, 23, 69, 0.85));
+}
+.track--signs .lesson-list {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.track--signs .lesson-item::after {
+  display: none;
+}

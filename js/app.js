@@ -48,6 +48,7 @@ const ICON = {
 
 // Знак ключа для медальонов. viewBox подогнан под контур глифа, чтобы оба ключа выглядели одного веса.
 function clefIcon(clef) {
+  if (clef === "signs") return `<svg viewBox="-6 -34 54 66" aria-hidden="true"><g fill="#1e1a35">${glyph("accidentalSharp", 0, 0)}${glyph("accidentalFlat", 26, 4)}</g></svg>`;
   const [name, box] = clef === "treble" ? ["gClef", "-6 -94 66 154"] : ["fClef", "-6 -28 68 86"];
   return `<svg viewBox="${box}" aria-hidden="true"><g fill="#1e1a35">${glyph(name, 0, 0)}</g></svg>`;
 }
@@ -124,6 +125,7 @@ function welcome() {
       <input id="name-input" name="name" maxlength="24" placeholder="Варя" required>
       <button class="btn btn-gold" type="submit">Начать</button>
     </form>
+    <a class="bp-mini" href="https://bestpracticeai.ru" target="_blank" rel="noopener"><img src="public/assets/brand/bp-logo.webp" alt="" width="40" height="40"><span>Разработано в <b>Best Practice AI</b></span></a>
   </div>
 </section>`;
   const form = app.querySelector("form");
@@ -233,7 +235,7 @@ function home() {
     <a class="mode mode--practice" href="#/practice">
       <span class="mode-icon">${artHtml("icon-practice", "🎼")}</span>
       <h2>Тренажёр</h2>
-      <p>Любой ключ, любые октавы, по порядку или вперемешку.</p>
+      <p>Любой ключ и октавы, по порядку или вперемешку, с диезами и бемолями.</p>
     </a>
     <a class="mode mode--rain" href="#/rain">
       <span class="rain-deco" aria-hidden="true"><span style="left:62%;animation-delay:0s">♪</span><span style="left:78%;animation-delay:1.3s">♫</span><span style="left:88%;animation-delay:2.6s">♩</span></span>
@@ -272,6 +274,12 @@ function home() {
       <div class="mode-deco shelf-mini" aria-hidden="true">${shelfMini}</div>
     </a>
   </nav>
+
+  <a class="bp-card" href="https://bestpracticeai.ru" target="_blank" rel="noopener">
+    <img class="bp-logo" src="public/assets/brand/bp-logo.webp" alt="Best Practice AI" width="72" height="72">
+    <span class="bp-text"><b>Разработано в Best Practice AI</b><span>Студия, которая делает обучающие приложения, сайты и видео с помощью нейросетей</span></span>
+    <span class="bp-link">bestpracticeai.ru</span>
+  </a>
 
   <footer class="home-foot">
     <span>Рояль Salamander Grand Piano (CC-BY), нотные знаки Bravura (OFL), звуки Pixabay.</span>
@@ -386,7 +394,7 @@ function lesson(id) {
   function slideNotes(s) {
     return (s.notes || []).map((n) => ({
       id: n.id,
-      label: n.label !== undefined && n.label !== null ? n.label : s.labels ? NAMES[toPitch(n.id).step] : "",
+      label: n.label !== undefined && n.label !== null ? n.label : s.labels ? notes.nameOf(n.id, { short: true }) : "",
       state: "idle",
     }));
   }
@@ -560,10 +568,10 @@ function practice() {
     const clefs = p.clef === "both" ? ["treble", "bass"] : [p.clef];
     const out = [];
     for (const c of clefs) {
-      for (const id of rangeFor(c)) {
-        const oc = toPitch(id).octave;
-        if (!p.octaves || p.octaves.includes(oc)) out.push({ id, clef: c });
-      }
+      const ids = rangeFor(c).filter((id) => !p.octaves || p.octaves.includes(toPitch(id).octave));
+      for (const id of ids) out.push({ id, clef: c });
+      // Знаки: чёрные клавиши рядом с выбранными белыми (крайние могут чуть выйти за октаву — это нормально).
+      if (p.signs === "on") for (const id of notes.withAccidentals(ids)) out.push({ id, clef: c });
     }
     return out;
   }
@@ -590,6 +598,7 @@ function practice() {
           <div class="field"><span class="field-label">Октавы</span>
             <div class="seg" data-seg="octaves">${octs.map((o) => `<button type="button" class="oct-chip oct-${o}" data-value="${o}" aria-pressed="${!p.octaves || p.octaves.includes(o)}">${OCTAVES[o].short}</button>`).join("")}</div>
           </div>
+          <div class="field"><span class="field-label">Знаки</span>${seg("signs", [["off", "Только белые клавиши"], ["on", "С диезами ♯ и бемолями ♭"]], p.signs || "off")}<p class="field-hint">Со знаками появится ряд кнопок ♭ / без знака / ♯, а в режиме рояля — чёрные клавиши.</p></div>
           <div class="field"><span class="field-label">Как отвечать</span>${seg("answer", [["names", "Названием"], ["octave", "Название и октава"], ["piano", "Клавишей рояля"]], p.answer)}</div>
           <div class="field"><span class="field-label">Порядок нот</span>${seg("order", [["shuffle", "Перемешать"], ["up", "По повышению"], ["down", "По понижению"]], p.order)}</div>
           <div class="field"><label class="switch"><input type="checkbox" ${p.reveal ? "checked" : ""} data-reveal> Сразу показывать ответ</label><p class="field-hint">Режим карточек: нота, её название и звук. Удобно, чтобы просто запоминать.</p></div>

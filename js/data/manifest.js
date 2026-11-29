@@ -1,3 +1,3 @@
 // Генерируется tools/convert-illustrations.sh — какие картинки уже есть в проекте.
-export const AVAILABLE_POSES = ["ball", "book", "celebrate", "jump", "point", "sleep", "teacher", "thinking", "wave"];
-export const AVAILABLE_ART = ["sticker-cup", "sticker-high-paw", "sticker-medal", "sticker-paw", "sticker-rainbow", "sticker-star-paw"];
+export const AVAILABLE_POSES = ["ball", "bass", "book", "bow", "catch", "celebrate", "conductor", "headphones", "jump", "metronome", "oops", "piano", "point", "sleep", "sprint", "teacher", "thinking", "treble", "trophy", "wave"];
+export const AVAILABLE_ART = ["icon-durations", "icon-final", "icon-hard", "icon-map", "icon-path", "icon-practice", "icon-rain", "icon-shelf", "icon-sprint", "sticker-bass-clef", "sticker-bone-gold", "sticker-cup", "sticker-heart-note", "sticker-high-paw", "sticker-medal", "sticker-metronome", "sticker-paw", "sticker-piano", "sticker-rain-cloud", "sticker-rainbow", "sticker-star-paw", "sticker-stopwatch", "sticker-treble-clef"];

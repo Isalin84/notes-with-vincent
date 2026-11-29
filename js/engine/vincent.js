@@ -131,6 +131,13 @@ export function praiseLine(streak) {
 
 // Подсказка после ошибки: где нота и как до неё дошагать от «домика» ключа.
 export function hintLine(id, clef) {
+  const p = toPitch(id);
+  if (p.alt) {
+    // Нота со знаком: место на стане как у натуральной, плюс что делает знак.
+    const natural = `${NAMES[p.step]}`;
+    const sign = p.alt > 0 ? "**♯ диез** поднимает её на полтона: чёрная клавиша справа" : "**♭ бемоль** опускает её на полтона: чёрная клавиша слева";
+    return `Это **${fullName(id)}**. Без знака здесь стояла бы ${natural}, а ${sign}. Сначала нажми знак, потом ноту.`;
+  }
   const c = CLEFS[clef];
   const { chain } = stepsFromAnchor(id, clef);
   const anchorName = NAMES[toPitch(c.anchor).step];

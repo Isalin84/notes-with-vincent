@@ -1,7 +1,7 @@
 // Квиз-движок: показывает ноту на стане и принимает ответ кнопками-самоцветами,
 // кнопками + октавой или клавишей рояля. Используется уроками, тренажёром, спринтом и трудными нотами.
 
-import { NAMES, OCTAVES, CLEFS, fullName, toPitch, diatonic, shuffle, idOf, fromDiatonic } from "./notes.js";
+import { NAMES, OCTAVES, CLEFS, fullName, toPitch, diatonic, shuffle, idOf, fromDiatonic, midi } from "./notes.js";
 import { staffSvg } from "./staff.js";
 import { keyboardHtml, markKey } from "./keyboard.js";
 import { playNote, sfx, unlockAudio } from "./audio.js";
@@ -16,7 +16,8 @@ const LETTER_KEYS = { c: 0, d: 1, e: 2, f: 3, g: 4, a: 5, b: 6 };
 //   order: "shuffle" | "up" | "down", focus: [id] (чаще), answer: "names" | "octave" | "piano",
 //   reveal (сразу показывать ответ), bones (косточек за верный ответ с первой попытки),
 //   autoAdvance (после ошибки не ждать правильной кнопки — для спринта),
-//   pose, intro (реплика Винсента в начале), onFinish(result), onAnswer(info)
+//   pose, intro (реплика Винсента в начале), onFinish(result), onAnswer(info),
+//   accidentals (ряд ♭ / без знака / ♯ и чёрные клавиши; по умолчанию — если в items есть знаки)
 export function mountQuiz(root, opts) {
   const o = {
     count: 10, timeLimit: null, order: "shuffle", focus: [], answer: "names", reveal: false, bones: 1,
@@ -29,15 +30,19 @@ export function mountQuiz(root, opts) {
   let q = null; // { item, startedAt, tries, resolved }
   let pickedStep = null;
   let pickedOctave = null;
+  let pickedAlt = 0;
   let advanceTimer = 0;
   let tickTimer = 0;
   let finished = false;
   let lastId = null;
 
+  const hasAcc = o.accidentals ?? items.some((it) => toPitch(it.id).alt);
   const octaves = [...new Set(items.map((it) => toPitch(it.id).octave))].sort((a, b) => a - b);
-  const sorted = items.slice().sort((a, b) => diatonic(a.id) - diatonic(b.id) || (a.clef < b.clef ? -1 : 1));
-  const lowId = sorted[0].id;
-  const highId = sorted[sorted.length - 1].id;
+  const sorted = items.slice().sort((a, b) => midi(a.id) - midi(b.id) || diatonic(a.id) - diatonic(b.id) || (a.clef < b.clef ? -1 : 1));
+  // Клавиатура — по белым клавишам; со знаками берём на ступень шире, чтобы крайние чёрные были видны.
+  const ds = items.map((it) => diatonic(it.id));
+  const lowId = idOf(fromDiatonic(Math.min(...ds) - (hasAcc ? 1 : 0)));
+  const highId = idOf(fromDiatonic(Math.max(...ds) + (hasAcc ? 1 : 0)));
 
   const right = timed
     ? `<div class="timer" style="--t:1"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="timer-track" cx="18" cy="18" r="15.5"/><circle class="timer-fill" cx="18" cy="18" r="15.5" pathLength="100"/></svg><b data-time>${o.timeLimit}</b></div>`
@@ -76,7 +81,7 @@ export function mountQuiz(root, opts) {
       return `<button class="btn btn-gold btn-wide next-btn" type="button">Следующая нота</button>`;
     }
     if (o.answer === "piano") {
-      return keyboardHtml({ from: lowId, to: highId, labels: "c", bands: true, className: "kbd--answer" });
+      return keyboardHtml({ from: lowId, to: highId, labels: "c", bands: true, className: "kbd--answer", playableBlack: hasAcc });
     }
     const gems = NAMES.map(
       (n, i) => `<button class="gem-btn" type="button" data-step="${i}" style="--gem: var(--gem-${i})"><span class="gem-name">${n}</span><kbd>${i + 1}</kbd></button>`,
@@ -87,7 +92,14 @@ export function mountQuiz(root, opts) {
             .map((oc) => `<button class="oct-btn oct-${oc}" type="button" data-octave="${oc}">${OCTAVES[oc].short}</button>`)
             .join("")}</div>`
         : "";
-    return `<div class="gem-row" role="group" aria-label="Название ноты">${gems}</div>${oct}`;
+    const alts = hasAcc
+      ? `<div class="alt-row" role="group" aria-label="Знак перед нотой">
+          <button class="alt-btn" type="button" data-alt="-1"><span class="alt-sign">♭</span>бемоль</button>
+          <button class="alt-btn is-picked" type="button" data-alt="0">без знака</button>
+          <button class="alt-btn" type="button" data-alt="1"><span class="alt-sign">♯</span>диез</button>
+        </div>`
+      : "";
+    return `${alts}<div class="gem-row" role="group" aria-label="Название ноты">${gems}</div>${oct}`;
   }
 
   function buildDeck() {
@@ -151,6 +163,8 @@ export function mountQuiz(root, opts) {
     renderNote("idle", true);
     pad.querySelectorAll(".is-wrong, .is-hint, .is-correct, .is-picked").forEach((b) => b.classList.remove("is-wrong", "is-hint", "is-correct", "is-picked"));
     pad.querySelectorAll(".kw").forEach((k) => markKey(pad, k.dataset.note, ""));
+    pad.querySelectorAll(".kb").forEach((k) => markKey(pad, k.dataset.sharp, ""));
+    resetAlt();
     if (o.reveal) {
       answerEl.innerHTML = `<b>${esc(fullName(q.item.id))}</b>`;
       answerEl.className = "sheet-answer is-shown";
@@ -161,6 +175,11 @@ export function mountQuiz(root, opts) {
       answerEl.className = "sheet-answer";
     }
     updateProgress();
+  }
+
+  function resetAlt() {
+    pickedAlt = 0;
+    pad.querySelectorAll(".alt-btn").forEach((b) => b.classList.toggle("is-picked", b.dataset.alt === "0"));
   }
 
   function updateProgress() {
@@ -236,6 +255,7 @@ export function mountQuiz(root, opts) {
     const p = toPitch(item.id);
     pad.querySelector(`.gem-btn[data-step="${p.step}"]`)?.classList.add("is-hint");
     pad.querySelector(`.oct-btn[data-octave="${p.octave}"]`)?.classList.add("is-hint");
+    if (hasAcc) pad.querySelector(`.alt-btn[data-alt="${p.alt || 0}"]`)?.classList.add("is-hint");
     markKey(pad, item.id, "hint");
     if (o.autoAdvance) {
       q.resolved = true;
@@ -248,29 +268,41 @@ export function mountQuiz(root, opts) {
   function check() {
     if (!q || q.resolved) return;
     const p = toPitch(q.item.id);
+    const altOk = pickedAlt === (p.alt || 0);
+    const altBtn = pad.querySelector(`.alt-btn[data-alt="${pickedAlt}"]`);
     if (o.answer === "octave") {
       if (pickedStep == null || pickedOctave == null) return;
-      const ok = pickedStep === p.step && pickedOctave === p.octave;
+      const ok = pickedStep === p.step && pickedOctave === p.octave && altOk;
       if (ok) {
         pad.querySelector(`.gem-btn[data-step="${pickedStep}"]`)?.classList.add("is-correct");
         pad.querySelector(`.oct-btn[data-octave="${pickedOctave}"]`)?.classList.add("is-correct");
+        if (hasAcc) altBtn?.classList.add("is-correct");
         resolveCorrect();
       } else {
-        const wrongBtn = pickedStep !== p.step ? pad.querySelector(`.gem-btn[data-step="${pickedStep}"]`) : pad.querySelector(`.oct-btn[data-octave="${pickedOctave}"]`);
-        resolveWrong(wrongBtn);
+        const wrongBtn =
+          pickedStep !== p.step
+            ? pad.querySelector(`.gem-btn[data-step="${pickedStep}"]`)
+            : !altOk
+              ? altBtn
+              : pad.querySelector(`.oct-btn[data-octave="${pickedOctave}"]`);
         pad.querySelectorAll(".is-picked").forEach((b) => b.classList.remove("is-picked"));
+        resolveWrong(wrongBtn);
         pickedStep = null;
         pickedOctave = null;
+        pickedAlt = 0;
+        pad.querySelector('.alt-btn[data-alt="0"]')?.classList.add("is-picked");
       }
       return;
     }
-    const ok = pickedStep === p.step;
+    const ok = pickedStep === p.step && altOk;
     const btn = pad.querySelector(`.gem-btn[data-step="${pickedStep}"]`);
     if (ok) {
       btn?.classList.add("is-correct");
+      if (hasAcc) altBtn?.classList.add("is-correct");
       resolveCorrect();
     } else {
-      resolveWrong(btn);
+      resolveWrong(pickedStep === p.step ? altBtn : btn);
+      if (hasAcc) resetAlt();
     }
   }
 
@@ -284,6 +316,27 @@ export function mountQuiz(root, opts) {
       return ask();
     }
     if (!q || q.resolved) return;
+    const altB = e.target.closest(".alt-btn");
+    if (altB) {
+      pickedAlt = Number(altB.dataset.alt);
+      pad.querySelectorAll(".alt-btn").forEach((b) => b.classList.toggle("is-picked", b === altB));
+      sfx("click", { volume: 0.6 });
+      if (o.answer === "octave") check();
+      return;
+    }
+    const black = e.target.closest(".kb");
+    if (black && hasAcc) {
+      e.stopPropagation();
+      if (Number(black.dataset.midi) === midi(q.item.id)) {
+        markKey(pad, black.dataset.sharp, "correct");
+        resolveCorrect();
+      } else {
+        playNote(Number(black.dataset.midi), { duration: 0.6, velocity: 0.5 });
+        markKey(pad, black.dataset.sharp, "wrong");
+        resolveWrong(null);
+      }
+      return;
+    }
     const gem = e.target.closest(".gem-btn");
     if (gem) {
       pickedStep = Number(gem.dataset.step);
@@ -305,7 +358,7 @@ export function mountQuiz(root, opts) {
     const key = e.target.closest(".kw");
     if (key) {
       const id = key.dataset.note;
-      if (id === q.item.id) {
+      if (midi(id) === midi(q.item.id)) {
         markKey(pad, id, "correct");
         resolveCorrect();
       } else {
@@ -322,6 +375,13 @@ export function mountQuiz(root, opts) {
       e.preventDefault();
       pad.querySelector(".next-btn")?.click();
       return;
+    }
+    if (hasAcc && o.answer !== "piano") {
+      const alt = e.key === "-" ? -1 : e.key === "0" ? 0 : e.key === "=" || e.key === "+" || e.key === "#" ? 1 : null;
+      if (alt != null) {
+        pad.querySelector(`.alt-btn[data-alt="${alt}"]`)?.click();
+        return;
+      }
     }
     let step = null;
     if (/^[1-7]$/.test(e.key)) step = Number(e.key) - 1;

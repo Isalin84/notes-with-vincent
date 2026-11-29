@@ -1,9 +1,13 @@
-// Модель нот: высота = { step: 0..6 (До..Си), octave: научная нумерация, C4 = до первой октавы }.
-// Только натуральные ноты (белые клавиши) — так устроено исходное приложение «Изучение нот».
+// Модель нот: высота = { step: 0..6 (До..Си), alt: -1 | 0 | 1 (бемоль, без знака, диез),
+// octave: научная нумерация, C4 = до первой октавы }. id: "C4", "F#4", "Bb3".
+// Знак не меняет место ноты на стане (staffPos), меняет только звук (midi) и имя.
 
 export const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
 export const NAMES = ["До", "Ре", "Ми", "Фа", "Соль", "Ля", "Си"];
 export const NAMES_UPPER = NAMES.map((n) => n.toUpperCase());
+export const ALT_WORDS = { "-1": "бемоль", 0: "", 1: "диез" };
+export const ALT_SIGNS = { "-1": "♭", 0: "", 1: "♯" };
+const ALT_ID = { "-1": "b", 0: "", 1: "#" };
 const SEMITONES = [0, 2, 4, 5, 7, 9, 11];
 
 // Русская система октав. Ключ — научный номер октавы.
@@ -32,13 +36,17 @@ export const RANGES = {
 };
 
 export function parse(id) {
-  const m = /^([A-G])(\d)$/.exec(id);
+  const m = /^([A-G])(#|b)?(\d)$/.exec(id);
   if (!m) throw new Error(`Bad note id: ${id}`);
-  return { step: LETTERS.indexOf(m[1]), octave: Number(m[2]) };
+  return { step: LETTERS.indexOf(m[1]), alt: m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0, octave: Number(m[3]) };
 }
 
 export function idOf(p) {
-  return `${LETTERS[p.step]}${p.octave}`;
+  return `${LETTERS[p.step]}${ALT_ID[p.alt || 0]}${p.octave}`;
+}
+
+export function altOf(p) {
+  return toPitch(p).alt || 0;
 }
 
 export function toPitch(x) {
@@ -56,17 +64,44 @@ export function fromDiatonic(d) {
 
 export function midi(p) {
   p = toPitch(p);
-  return 12 * (p.octave + 1) + SEMITONES[p.step];
+  return 12 * (p.octave + 1) + SEMITONES[p.step] + (p.alt || 0);
 }
 
-export function nameOf(p) {
-  return NAMES[toPitch(p).step];
+// «Фа диез» (или «Фа♯» при short)
+export function nameOf(p, { short = false } = {}) {
+  p = toPitch(p);
+  const alt = p.alt || 0;
+  if (!alt) return NAMES[p.step];
+  return short ? `${NAMES[p.step]}${ALT_SIGNS[alt]}` : `${NAMES[p.step]} ${ALT_WORDS[alt]}`;
 }
 
-// «Ми малой октавы»
+// «Ми малой октавы», «Фа диез первой октавы»
 export function fullName(p) {
   p = toPitch(p);
-  return `${NAMES[p.step]} ${OCTAVES[p.octave].of}`;
+  return `${nameOf(p)} ${OCTAVES[p.octave].of}`;
+}
+
+// Второе имя чёрной клавиши: C#4 ↔ Db4. Для белых клавиш — null.
+export function enharmonic(id) {
+  const p = toPitch(id);
+  if (!p.alt) return null;
+  const d = diatonic(p) + p.alt; // соседняя ступень в сторону знака
+  const q = fromDiatonic(d);
+  return idOf({ ...q, alt: -p.alt });
+}
+
+// Ноты чёрных клавиш рядом с натуральной: диез справа (если есть чёрная), бемоль слева.
+const SHARP_OK = [true, true, false, true, true, true, false]; // C D _ F G A _
+const FLAT_OK = [false, true, true, false, true, true, true]; //  _ D E _ G A B
+export function withAccidentals(ids) {
+  const out = [];
+  for (const id of ids) {
+    const p = parse(id);
+    if (p.alt) continue;
+    if (SHARP_OK[p.step]) out.push(idOf({ ...p, alt: 1 }));
+    if (FLAT_OK[p.step]) out.push(idOf({ ...p, alt: -1 }));
+  }
+  return out;
 }
 
 // Позиция на стане: 0 — нижняя линейка, 1 — первый промежуток, 8 — верхняя линейка.

@@ -12,7 +12,7 @@ const DEFAULTS = () => ({
   stickers: [], // id наклеек
   streak: { last: "", days: 0 },
   minutes: 0,
-  practice: { clef: "treble", octaves: null, order: "shuffle", answer: "names", reveal: false },
+  practice: { clef: "treble", octaves: null, order: "shuffle", answer: "names", reveal: false, signs: "off" },
 });
 
 let state = load();

@@ -56,6 +56,13 @@ export function noteGroup(note, cx, cy, pos, { labelDy = null } = {}) {
 
   const body = [];
   body.push(glyph(head, -w / 2, 0, "head"));
+  // Знак альтерации слева от головки: ♯ или ♭ (на той же линейке / в том же промежутке).
+  const alt = note.id ? toPitch(note.id).alt || 0 : 0;
+  if (alt) {
+    const acc = alt > 0 ? "accidentalSharp" : "accidentalFlat";
+    const leftEdge = ledgers.length ? -ledgerHalf : -w / 2;
+    body.push(glyph(acc, leftEdge - glyphWidth(acc) - 0.22 * S, 0, "accidental"));
+  }
   if (duration !== "whole") {
     const up = pos < 4;
     const len = Math.max(3.5 * S, (Math.abs(4 - pos) * S) / 2);
@@ -168,7 +175,8 @@ ${brace}
 
 // Готовая подпись ноты «Соль» по id.
 export function shortLabel(id) {
-  return NAMES[toPitch(id).step];
+  const p = toPitch(id);
+  return `${NAMES[p.step]}${p.alt > 0 ? "♯" : p.alt < 0 ? "♭" : ""}`;
 }
 
 export { idOf };

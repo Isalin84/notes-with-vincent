@@ -156,7 +156,11 @@ export function mount(root, ctx) {
       say("piano", "Чёрные клавиши пока не ищем. Нужна белая!", { instant: true });
       return;
     }
-    say("piano", "У чёрных клавиш особые имена: с диезом и бемолем. Их выучим позже. А звук красивый, да?");
+    // Чёрная клавиша: показываем её на стане с диезом и называем оба имени.
+    const sharp = kb.dataset.sharp;
+    const flat = kb.dataset.flat;
+    showNote(sharp, flat);
+    say("piano", `Это **${N.fullName(sharp)}**. У чёрной клавиши два имени: она же **${N.fullName(flat)}**.`);
   }
 
   function onWhite(id, kw) {
@@ -199,34 +203,36 @@ export function mount(root, ctx) {
     const ghosts = history.slice(0, -1).slice(-3);
     const list = [
       ...ghosts.map((id) => ({ id, state: "ghost" })),
-      { id: cur, state: "gem", label: N.NAMES[N.parse(cur).step], extraClass: "n-enter" },
+      { id: cur, state: "gem", label: N.nameOf(cur, { short: true }), extraClass: "n-enter" },
     ];
     el.innerHTML = staffHtml(list);
   }
 
-  function showNote(id) {
+  function showNote(id, alias = null) {
     if (history[history.length - 1] !== id) history.push(id);
     if (history.length > 4) history.shift();
     drawStaff();
-    drawFree(id);
+    drawFree(id, alias);
   }
 
-  function drawFree(id) {
+  function drawFree(id, alias = null) {
     const name = q(".map-name");
     const info = q(".map-info");
     const tag = q(".map-tag");
     if (!name) return;
     if (!id) {
       name.innerHTML = `<span class="map-name-text map-name-empty">Нажми любую клавишу</span>`;
-      info.textContent = "Каждая белая клавиша это нота. Смотри, куда она встанет на стане.";
+      info.textContent = "Нажимай белые и чёрные клавиши и смотри, куда нота встанет на стане.";
       tag.textContent = "Большой нотный стан";
       tag.className = "clef-tag map-tag";
       return;
     }
     const o = octOf(id);
     const step = N.parse(id).step;
-    name.innerHTML = `<span class="map-name-text"><b style="--gem:var(--gem-${step})">${N.NAMES[step]}</b> ${N.OCTAVES[o].of}</span>`;
-    info.innerHTML = `<span class="map-dot oct-${o}" aria-hidden="true"></span>${cap(N.OCTAVES[o].short)}: ${INFO[o] || ""}`;
+    name.innerHTML = `<span class="map-name-text"><b style="--gem:var(--gem-${step})">${N.nameOf(id)}</b> ${N.OCTAVES[o].of}</span>`;
+    info.innerHTML = alias
+      ? `<span class="map-dot oct-${o}" aria-hidden="true"></span>Чёрная клавиша. Второе имя: ${N.fullName(alias)}.`
+      : `<span class="map-dot oct-${o}" aria-hidden="true"></span>${cap(N.OCTAVES[o].short)}: ${INFO[o] || ""}`;
     tag.textContent = clefOf(id) === "treble" ? "Скрипичный ключ" : "Басовый ключ";
     tag.className = `clef-tag map-tag oct-${o}`;
   }
@@ -239,7 +245,7 @@ export function mount(root, ctx) {
     });
     refreshExplore();
     if (OCTS.every((x) => explored().includes(x))) {
-      later(() => say("celebrate", "Ты побывал на всех октавах карты! Держи наклейку.", { woof: true }), 300);
+      later(() => say("celebrate", "Все октавы карты пройдены! Держи наклейку.", { woof: true }), 300);
       ui.award("explorer");
     }
   }

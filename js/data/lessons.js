@@ -3,11 +3,12 @@
 // focus — новые ноты урока: их показываем на карточках знакомства и спрашиваем чаще.
 // slides — объяснение: поза Винсента, реплика (**жирный** допустим), ноты на стане с подписями.
 
-import { range } from "../engine/notes.js";
+import { range, withAccidentals } from "../engine/notes.js";
 
 export const TRACKS = [
   { id: "treble", title: "Скрипичный ключ", note: "Ключ Соль, правая рука на рояле" },
   { id: "bass", title: "Басовый ключ", note: "Ключ Фа, левая рука на рояле" },
+  { id: "signs", title: "Диезы и бемоли", note: "Чёрные клавиши и их имена" },
   { id: "final", title: "Финал", note: "Оба ключа вместе" },
 ];
 
@@ -128,6 +129,50 @@ export const LESSONS = [
     pose: "bow", pool: range("C2", "E4"), focus: [], questions: 12, exam: true,
     slides: [
       { pose: "bow", text: "Большой концерт басового ключа: от До большой октавы до Ми первой. Я уже настроил уши.", notes: [] },
+    ],
+  },
+
+  // ——— Диезы и бемоли (открываются после «Вся первая октава») ———
+  {
+    id: "s1", track: "signs", clef: "treble", title: "Диез ♯", subtitle: "Шаг вверх на чёрную клавишу",
+    pose: "piano", pool: ["F#4", "C#4", "G#4", "F4", "G4", "C4"], focus: ["F#4", "C#4", "G#4"], questions: 10,
+    requires: ["t3"],
+    slides: [
+      { pose: "piano", text: "{name}, посмотри на чёрные клавиши рояля. У них тоже есть имена, и сегодня мы их узнаем!", notes: [] },
+      { pose: "point", text: "Знак **♯ диез** поднимает ноту на полтона: на соседнюю клавишу справа. Вот **Фа** и **Фа диез**. Послушай, Фа диез чуть выше.", notes: [{ id: "F4", label: "Фа" }, { id: "F#4", label: "Фа♯" }], play: true },
+      { pose: "conductor", text: "Диез пишут перед нотой, на той же линейке или в том же окошке, что и саму ноту. До диез, Фа диез, Соль диез.", notes: [{ id: "C#4", label: "До♯" }, { id: "F#4", label: "Фа♯" }, { id: "G#4", label: "Соль♯" }], play: true },
+      { pose: "teacher", text: "Как отвечать: сначала нажми кнопку **♯ диез**, потом название ноты. Если знака нет, оставь «без знака».", notes: [{ id: "G#4", label: "Соль♯" }] },
+    ],
+  },
+  {
+    id: "s2", track: "signs", clef: "treble", title: "Бемоль ♭", subtitle: "Шаг вниз на чёрную клавишу",
+    pose: "teacher", pool: ["Bb4", "Eb4", "Ab4", "B4", "E4", "A4"], focus: ["Bb4", "Eb4", "Ab4"], questions: 10,
+    slides: [
+      { pose: "point", text: "А знак **♭ бемоль** опускает ноту на полтона: на соседнюю клавишу слева. Вот **Си** и **Си бемоль**.", notes: [{ id: "B4", label: "Си" }, { id: "Bb4", label: "Си♭" }], play: true },
+      { pose: "book", text: "Бемоль похож на маленькую букву b. Ми бемоль, Ля бемоль, Си бемоль. Для ответа нажми **♭ бемоль**, потом название.", notes: [{ id: "Eb4", label: "Ми♭" }, { id: "Ab4", label: "Ля♭" }, { id: "Bb4", label: "Си♭" }], play: true },
+    ],
+  },
+  {
+    id: "s3", track: "signs", clef: "treble", title: "Два имени", subtitle: "У чёрной клавиши их два",
+    pose: "headphones", pool: withAccidentals(range("C4", "B4")), focus: ["Db4", "Gb4", "A#4"], questions: 12,
+    slides: [
+      { pose: "headphones", text: "Секрет: у каждой чёрной клавиши **два имени**. До диез и Ре бемоль звучат одинаково. Это одна и та же клавиша!", notes: [{ id: "C#4", label: "До♯" }, { id: "Db4", label: "Ре♭" }], play: true },
+      { pose: "point", text: "Фа диез и Соль бемоль. Ля диез и Си бемоль. Какое имя выбрать, подскажет знак: ♯ смотрит от ноты вверх, ♭ вниз.", notes: [{ id: "F#4", label: "Фа♯" }, { id: "Gb4", label: "Соль♭" }, { id: "A#4", label: "Ля♯" }, { id: "Bb4", label: "Си♭" }] },
+    ],
+  },
+  {
+    id: "s4", track: "signs", clef: "bass", title: "Знаки в басовом", subtitle: "Диезы и бемоли малой и большой октав",
+    pose: "bass", pool: ["F#3", "C#3", "Bb2", "Eb3", "G#2", "Ab3", "F3", "C3", "B2"], focus: ["F#3", "Bb2", "Eb3"], questions: 12,
+    slides: [
+      { pose: "bass", text: "В басовом ключе знаки работают так же. Помнишь домик Фа на четвёртой линейке? Вот **Фа диез малой октавы**.", notes: [{ id: "F3", label: "Фа" }, { id: "F#3", label: "Фа♯" }], play: true },
+      { pose: "point", text: "А это **Си бемоль большой октавы** во втором окошке и **Ми бемоль малой** в третьем.", notes: [{ id: "Bb2", label: "Си♭" }, { id: "Eb3", label: "Ми♭" }], play: true },
+    ],
+  },
+  {
+    id: "s5", track: "signs", clef: "treble", title: "Концерт со знаками", subtitle: "Все клавиши рояля, оба ключа",
+    pose: "bow", pool: withAccidentals(range("C4", "G5")).concat(range("C4", "G5"), withAccidentals(range("E2", "B3")).map((id) => `bass:${id}`)), focus: [], questions: 16, exam: true,
+    slides: [
+      { pose: "bow", text: "Большой концерт! Белые и чёрные клавиши, диезы и бемоли, оба ключа. Смотри по порядку: ключ, знак, нота.", notes: [] },
     ],
   },
 

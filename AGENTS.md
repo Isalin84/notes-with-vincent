@@ -14,7 +14,7 @@
 ```
 index.html, styles.css        оболочка и дизайн-система (токены в :root)
 js/app.js                     роутер по hash, главная, путь, урок, тренажёр, спринт, трудные ноты, resultScreen
-js/engine/notes.js            модель нот: id "C4" = до первой октавы; NAMES, OCTAVES, CLEFS, staffPos, range, fullName
+js/engine/notes.js            модель нот: id "C4" = до первой октавы, "F#4"/"Bb3" — со знаком; NAMES, OCTAVES, CLEFS, staffPos, range, fullName, nameOf, enharmonic, withAccidentals
 js/engine/staff.js            SVG-стан на глифах Bravura: staffSvg, grandStaffSvg, geometry, noteGroup, glyph
 js/engine/glyphs.js           контуры Bravura (SIL OFL), генерируется, руками не править
 js/engine/audio.js            рояль Salamander (WebAudio, реверб), sfx(name), speak(track)
@@ -67,6 +67,8 @@ export function mount(root, ctx) {
 - Русский живой и короткий, по правилам humanizer-ru: без канцелярита, без «не просто…, а…», без длинных тире в прозе.
 - Ноты по-русски: До Ре Ми Фа Соль Ля Си; октавы: большая, малая, первая, вторая, третья (родительный: «Ми малой октавы»).
 - Опора скрипичного ключа — Соль первой октавы на второй линейке; басового — Фа малой октавы на четвёртой линейке. Подсказки строятся шагами от опоры.
+- Знаки: ♯ диез поднимает на полтона (чёрная клавиша справа), ♭ бемоль опускает (слева). Знак не двигает ноту на стане. В квизе ответ со знаком: сначала кнопка знака, потом название. Ветка уроков `signs` открывается после урока t3.
+- Брендинг: на главной блок «Разработано в Best Practice AI» с логотипом `public/assets/brand/bp-logo.webp` и ссылкой на bestpracticeai.ru, на экране входа — мини-подпись. Не убирать.
 - Очки — «косточки» 🦴; звёзды за уроки: 0–1 ошибка — 3, 2–3 — 2, иначе 1.
 
 ## Картинки
